@@ -1,0 +1,2070 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+
+<title>Come vede il paziente · Atlante · Antonio Serra</title>
+<style>
+  :root{
+    --bg:#05070b;--panel:#0b1018;--panel2:#121a26;--line:rgba(231,188,99,.18);
+    --txt:#e9edf3;--dim:#9aa5b4;--gold:#e7bc63;--gold2:#f3d48c;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{background:radial-gradient(ellipse at 60% 40%,#101722 0%,#05070b 60%,#000 100%);color:var(--txt);overflow:hidden;
+    font:15px/1.5 Georgia,'Times New Roman',serif;-webkit-font-smoothing:antialiased}
+  #app{display:flex;height:100vh;width:100vw}
+  #sidebar{width:380px;flex:0 0 380px;background:linear-gradient(180deg,rgba(13,19,28,.96),rgba(6,8,12,.96));border-right:1px solid var(--line);overflow-y:auto;padding-bottom:40px}
+  #sidebar::-webkit-scrollbar{width:8px}#sidebar::-webkit-scrollbar-thumb{background:rgba(231,188,99,.25);border-radius:6px}
+  #brand{padding:20px 22px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:linear-gradient(180deg,#0d131c,#0b1018);z-index:5;text-align:center}
+  #brand svg{width:86px;display:block;margin:0 auto 6px}
+  #brand h1{margin:0;font-weight:400;font-size:16px;letter-spacing:.24em;padding-left:.24em;color:var(--gold);white-space:nowrap}
+  #brand p{margin:6px 0 0;font-size:13px;font-style:italic;color:var(--dim)}
+  #back{display:inline-block;margin-top:12px;font-size:12px;letter-spacing:.18em;color:var(--gold);text-decoration:none;border:1px solid rgba(231,188,99,.4);border-radius:999px;padding:5px 14px}
+  #back:hover,#back:focus-visible{border-color:var(--gold2);box-shadow:0 0 14px rgba(231,188,99,.35);outline:none}
+  .sec{padding:16px 22px 0;font-size:11px;letter-spacing:.32em;color:var(--dim)}
+  .cat{padding:12px 22px 0;font-size:10.5px;letter-spacing:.26em;color:#c9b37f}
+  .conds,.scenes,.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 22px 0}
+  .conds button,.scenes button,.ctrl button{font-size:13px;padding:9px 8px;line-height:1.25}
+  .conds .wide,.scenes .wide,.ctrl .wide{grid-column:1/-1}
+  .scenes button.on{color:#f3d48c;background:radial-gradient(circle at 50% 30%,#2a2416,#0b1018);border-color:#e7bc63}
+  #showBtn.on{color:#1b1305;background:linear-gradient(180deg,#f3d48c,#c99a45)}
+  #stages{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  #stages button{font-size:12px;padding:5px 11px;border-radius:999px}
+  #stages button.on{color:#1b1305;background:linear-gradient(180deg,#f3d48c,#c99a45);border-color:#f3d48c}
+  #stages button.done{color:#e7bc63;border-color:rgba(231,188,99,.6)}
+  #bar{height:3px;margin-top:8px;background:rgba(231,188,99,.15);border-radius:3px;overflow:hidden}#barIn{height:100%;width:0;background:linear-gradient(90deg,#c99a45,#f3d48c)}
+  .presets{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 22px 0}
+  .presets button{font-size:13px;padding:9px 8px;line-height:1.25}
+  .presets button.wide{grid-column:1/-1}
+  .btns{display:flex;gap:8px;padding:14px 22px 0}
+  .btns button{flex:1}
+  button{font-family:inherit;background:radial-gradient(circle at 50% 30%,#1a2330,#0b1018);color:var(--txt);border:1px solid rgba(231,188,99,.25);
+    border-radius:12px;padding:9px 10px;font-size:13px;cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .15s,color .2s}
+  button:hover{border-color:rgba(231,188,99,.7)}
+  button:focus-visible{outline:none;border-color:var(--gold2);box-shadow:0 0 0 2px rgba(231,188,99,.55),0 0 18px rgba(231,188,99,.45);transform:scale(1.03)}
+  button.on{color:#1b1305;background:linear-gradient(180deg,#f3d48c,#c99a45);border-color:#f3d48c}
+  button.primary{color:var(--gold);border-color:rgba(231,188,99,.6)}
+  .group{border-top:1px solid var(--line);margin-top:16px}
+  .group>summary{cursor:pointer;list-style:none;padding:13px 22px;font-size:11.5px;letter-spacing:.28em;color:#c9b37f;display:flex;align-items:center;gap:8px;user-select:none}
+  .group>summary::-webkit-details-marker{display:none}
+  .group>summary::before{content:'';width:6px;height:6px;border-right:1.5px solid var(--gold);border-bottom:1.5px solid var(--gold);transform:rotate(-45deg);transition:.18s;margin-right:4px}
+  .group[open]>summary::before{transform:rotate(45deg)}
+  .group>summary:hover{color:var(--gold2)}
+  .adv{border-top:none;margin-top:0}
+  .adv>summary{font-size:11px;color:var(--dim);padding-left:30px}
+  .gbody{padding:4px 22px 14px 30px}
+  .row{margin-bottom:13px}.row:last-child{margin-bottom:2px}
+  .lab{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:4px}
+  .lab span:first-child{font-size:13px;color:#cfd6e0}
+  .val{font-variant-numeric:tabular-nums;font-size:12px;color:var(--gold);white-space:nowrap}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent;cursor:pointer;margin:0}
+  input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:rgba(231,188,99,.25)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--gold);margin-top:-6px;border:2px solid #0b1018;box-shadow:0 0 0 1px var(--gold)}
+  input[type=range]::-moz-range-track{height:3px;background:rgba(231,188,99,.25)}
+  input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--gold);border:2px solid #0b1018}
+  select{width:100%;background:#0f1620;color:var(--txt);border:1px solid rgba(231,188,99,.3);border-radius:9px;padding:7px 9px;font:13px Georgia,serif;outline:none;cursor:pointer}
+  select:focus{border-color:var(--gold)}
+  .hint{font-size:12px;color:var(--dim);margin-top:6px;line-height:1.5;font-style:italic}
+  .hint b{color:#cfd6e0;font-style:normal;font-weight:400}
+  #main{flex:1;display:flex;flex-direction:column;min-width:0}
+  #stage{flex:1;display:flex;align-items:center;justify-content:center;padding:22px 26px 10px;min-height:0}
+  #wrap{position:relative;width:100%;max-width:1180px;max-height:100%;aspect-ratio:1000/625;border-radius:14px;overflow:hidden;
+    box-shadow:0 0 0 1px rgba(231,188,99,.55),0 0 0 6px rgba(231,188,99,.06),0 24px 60px rgba(0,0,0,.7);user-select:none;touch-action:none;background:#000}
+  #c{display:block;width:100%;height:100%}
+  #divider{position:absolute;top:0;bottom:0;left:50%;width:2px;background:linear-gradient(180deg,#f3d48c,#e7bc63,#f3d48c);transform:translateX(-1px);pointer-events:none;box-shadow:0 0 10px rgba(0,0,0,.6)}
+  #handle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff3cf,#e7bc63 60%,#a87f35);color:#1b1305;
+    display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;box-shadow:0 3px 14px rgba(0,0,0,.6)}
+  #tagL,#tagR{position:absolute;top:14px;padding:5px 14px;border-radius:20px;font-size:12px;letter-spacing:.14em;background:rgba(5,7,11,.62);color:#f1dba6;
+    backdrop-filter:blur(6px);border:1px solid rgba(231,188,99,.45);pointer-events:none}
+  #tagL{left:14px}#tagR{right:14px}
+  #foot{padding:4px 26px 20px;display:flex;justify-content:center}
+  #info{width:100%;max-width:1180px;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:12px;background:linear-gradient(145deg,rgba(23,31,43,.6),rgba(8,11,17,.6));padding:12px 18px;min-height:86px}
+  #infoT{font-size:18px;color:var(--gold);letter-spacing:.04em}
+  #infoX{margin-top:4px;font-size:15px;line-height:1.5;color:#d5dbe3}
+  #summary{margin-top:6px;font-size:12px;color:#7d8898;font-style:italic}
+  #summary b{color:#c9b37f;font-weight:400}
+  @media (max-width:900px){
+    body{overflow:auto}
+    #app{flex-direction:column;height:auto;min-height:100vh}
+    #main{order:-1;flex:none}
+    #stage{padding:12px 10px 6px}
+    #foot{padding:4px 10px 10px}
+    #sidebar{width:100%;flex:none;border-right:none;border-top:1px solid var(--line);overflow:visible}
+    #brand{position:static}
+    #infoX{font-size:14px}
+    #tagL,#tagR{top:8px;padding:3px 9px;font-size:9.5px;letter-spacing:.08em}
+    #tagL{left:8px}#tagR{right:8px}
+    #handle{width:32px;height:32px;font-size:13px}
+  }
+  body.dual #wrap{aspect-ratio:2000/920;max-width:none}
+  body.dual #c{display:none} body.dual #c2{display:block!important;width:100%;height:100%}
+  body.dual #info{max-width:none}
+  body.dual #divider, body.dual #handle, body.dual #tagL, body.dual #tagR{display:none!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="cvd-protan" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.152286 1.052583 -0.204868 0 0  0.114503 0.786281 0.099216 0 0  -0.003882 -0.048116 1.051998 0 0  0 0 0 1 0"/></filter>
+  <filter id="cvd-deutan" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.367322 0.860646 -0.227968 0 0  0.280085 0.672501 0.047413 0 0  -0.011820 0.042940 0.968881 0 0  0 0 0 1 0"/></filter>
+  <filter id="cvd-tritan" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="1.255528 -0.076749 -0.178779 0 0  -0.078411 0.930809 0.147602 0 0  0.004733 0.691367 0.303900 0 0  0 0 0 1 0"/></filter>
+<filter id="cvd-achro" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0"/></filter>
+</defs></svg>
+<div id="app">
+  <aside id="sidebar">
+    <div id="brand"><svg viewBox="0 0 200 120"><defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#7a5a22"/><stop offset=".5" stop-color="#f6dc9a"/><stop offset="1" stop-color="#7a5a22"/></linearGradient><radialGradient id="si"><stop offset=".25" stop-color="#2a1a08"/><stop offset=".55" stop-color="#8a5a1c"/><stop offset=".8" stop-color="#e2a94c"/><stop offset="1" stop-color="#5b3a12"/></radialGradient></defs><path d="M14 60 Q100 -6 186 60 Q100 126 14 60 Z" fill="#0b0f16" stroke="url(#sg)" stroke-width="3"/><circle cx="100" cy="60" r="22" fill="url(#si)"/><circle cx="100" cy="60" r="8" fill="#020203"/><circle cx="93" cy="53" r="3" fill="#fff" opacity=".9"/></svg>
+      <h1>COME VEDE IL PAZIENTE</h1>
+      <p>Simulatore visivo · Atlante · Antonio Serra</p>
+      <a id="back" href="index.html">← TORNA ALL'ATLANTE</a>
+    </div>
+    <div class="sec">SCEGLI UNA CONDIZIONE</div>
+    <div class="conds"><button data-cond="normale" class="wide">Vista normale</button></div>
+    <div class="cat">DIFETTI DI VISTA</div>
+    <div class="conds">
+      <button data-cond="miopia">Miopia</button>
+      <button data-cond="ipermetropia">Ipermetropia</button>
+      <button data-cond="astigmatismo">Astigmatismo</button>
+      <button data-cond="presbiopia">Presbiopia</button>
+    </div>
+    <div class="cat">CORNEA E SUPERFICIE</div>
+    <div class="conds">
+      <button data-cond="cheratocono">Cheratocono</button>
+      <button data-cond="occhiosecco">Occhio secco</button>
+    </div>
+    <div class="cat">CRISTALLINO</div>
+    <div class="conds">
+      <button data-cond="cataratta">Cataratta nucleare</button>
+      <button data-cond="corticale">Cataratta corticale</button>
+    </div>
+    <div class="cat">RETINA E MACULA</div>
+    <div class="conds">
+      <button data-cond="secca">Maculopatia secca</button>
+      <button data-cond="umida">Maculopatia umida</button>
+      <button data-cond="diabetica">Retinopatia diabetica</button>
+      <button data-cond="distacco">Distacco di retina</button>
+    </div>
+    <div class="cat">NERVO OTTICO E COLORI</div>
+    <div class="conds">
+      <button data-cond="glaucoma">Glaucoma</button>
+      <button data-cond="daltonismo">Daltonismo</button>
+    </div>
+    <div class="hint" style="padding:8px 22px 0">Ogni condizione si evolve da sola, fase dopo fase.</div>
+    <div class="sec">SCENA</div>
+    <div class="scenes">
+      <button data-scene="golfo">Golfo al tramonto</button>
+      <button data-scene="lettura">Pagina di lettura</button>
+      <button data-scene="amsler">Griglia di Amsler</button>
+      <button data-scene="ottotipo">Ottotipo</button>
+      <button data-scene="notte">Strada di notte</button>
+      <button data-scene="colori">Tavola dei colori</button>
+    </div>
+    <div class="sec">COMANDI</div>
+    <div class="ctrl">
+      <button id="pauseBtn">⏸ Pausa</button>
+      <button id="replayBtn">↻ Ripeti</button>
+      <button id="cmpBtn" class="primary wide">Confronto: sì</button>
+      <button id="showBtn" class="wide">▶ Presentazione automatica</button>
+    </div>
+    <details class="group" id="advPanel" style="display:none" aria-hidden="true">
+      <summary>REGOLAZIONI AVANZATE</summary>
+    <details class="group adv">
+      <summary>Difetti refrattivi</summary>
+      <div class="gbody">
+        <div class="row">
+          <div class="lab"><span>Miopia</span><span class="val" id="myopiaVal">0.00 D</span></div>
+          <input type="range" data-param="myopia" min="0" max="10" step="0.25" value="0">
+        </div>
+        <div class="row">
+          <div class="lab"><span>Ipermetropia</span><span class="val" id="hyperopiaVal">0.00 D</span></div>
+          <input type="range" data-param="hyperopia" min="0" max="8" step="0.25" value="0">
+        </div>
+        <div class="row">
+          <div class="lab"><span>Astigmatismo</span><span class="val" id="astigVal">0.00 D</span></div>
+          <input type="range" data-param="astig" min="0" max="6" step="0.25" value="0">
+        </div>
+      </div>
+    </details>
+
+    <details class="group adv">
+      <summary>Aberrazioni di alto ordine</summary>
+      <div class="gbody">
+        <div class="row">
+          <div class="lab"><span>Coma</span><span class="val" id="comaVal">0%</span></div>
+          <input type="range" data-param="coma" min="0" max="100" step="1" value="0">
+        </div>
+        <div class="row">
+          <div class="lab"><span>Aberrazione sferica</span><span class="val" id="sphericalVal">0%</span></div>
+          <input type="range" data-param="spherical" min="0" max="100" step="1" value="0">
+        </div>
+        <div class="row">
+          <div class="lab"><span>Metamorfopsia globale</span><span class="val" id="metamorphVal">0%</span></div>
+          <input type="range" data-param="metamorph" min="0" max="100" step="1" value="0">
+        </div>
+      </div>
+    </details>
+
+    <details class="group adv">
+      <summary>Cataratta</summary>
+      <div class="gbody">
+        <div class="row">
+          <div class="lab"><span>Tipo</span></div>
+          <select data-param="cataract">
+            <option value="none">Assente</option>
+            <option value="cortical">Corticale</option>
+            <option value="nuclear">Nucleare</option>
+          </select>
+        </div>
+        <div class="row">
+          <div class="lab"><span>Densità</span><span class="val" id="catDensVal">0%</span></div>
+          <input type="range" data-param="catDens" min="0" max="100" step="1" value="0">
+        </div>
+      </div>
+    </details>
+
+    <details class="group adv">
+      <summary>Glaucoma</summary>
+      <div class="gbody">
+        <div class="row">
+          <div class="lab"><span>Perdita campo periferico</span><span class="val" id="glaucomaVal">0%</span></div>
+          <input type="range" data-param="glaucoma" min="0" max="100" step="1" value="0">
+        </div>
+      </div>
+    </details>
+
+    <details class="group adv">
+      <summary>Patologie maculari</summary>
+      <div class="gbody">
+        <div class="row">
+          <div class="lab"><span>Tipo</span></div>
+          <select data-param="macula">
+            <option value="none">Assente</option>
+            <option value="dry">Secca</option>
+            <option value="dry_atrophic">Secca atrofica (geografica)</option>
+            <option value="wet">Umida</option>
+          </select>
+        </div>
+        <div class="row">
+          <div class="lab"><span>Severità</span><span class="val" id="macSevVal">0%</span></div>
+          <input type="range" data-param="macSev" min="0" max="100" step="1" value="0">
+        </div>
+        <div class="hint">
+          <b>Umida</b>: con la severità si passa da linee ondulate (metamorfopsia) a zona offuscata (scotoma relativo) fino alla macchia scura centrale (scotoma assoluto).
+        </div>
+      </div>
+    </details>
+
+    <details class="group adv">
+      <summary>Distacco di retina</summary>
+      <div class="gbody">
+        <div class="row">
+          <div class="lab"><span>Quadrante (campo visivo)</span></div>
+          <select data-param="rdQuadrant">
+            <option value="none">Assente</option>
+            <option value="superior">Superiore (cortina dall'alto)</option>
+            <option value="inferior">Inferiore (cortina dal basso)</option>
+            <option value="nasal">Laterale nasale</option>
+            <option value="temporal">Laterale temporale</option>
+            <option value="total">Emicampo / totale</option>
+          </select>
+        </div>
+        <div class="row">
+          <div class="lab"><span>Estensione</span><span class="val" id="rdExtentVal">0%</span></div>
+          <input type="range" data-param="rdExtent" min="0" max="100" step="1" value="0">
+        </div>
+        <div class="row">
+          <div class="lab"><span>Stato macula</span></div>
+          <select data-param="rdMacula">
+            <option value="on">Macula on (centro conservato)</option>
+            <option value="off">Macula off (centro compromesso)</option>
+          </select>
+        </div>
+        <div class="hint">
+          Il difetto campimetrico è <b>opposto</b> al quadrante retinico distaccato
+          (es. retina superiore → difetto inferiore).<br>
+          <b>Macula on</b>: urgenza chirurgica, visione centrale ancora integra.<br>
+          <b>Macula off</b>: la macula è coinvolta, la visione centrale è persa.
+        </div>
+      </div>
+    </details>
+    </details>
+  </aside>
+
+  <main id="main">
+    <div id="stage">
+      <div id="wrap">
+        <canvas id="c" width="1000" height="625"></canvas><canvas id="c2" width="2000" height="920" style="display:none"></canvas>
+        <div id="divider"><div id="handle">⇔</div></div>
+        <div id="tagL">VISTA NORMALE</div>
+        <div id="tagR">VISTA DEL PAZIENTE</div>
+      </div>
+    </div>
+    <div id="foot"><div id="info"><div id="infoT">Vista normale</div><div id="infoX"></div><div id="stages"></div><div id="bar"><div id="barIn"></div></div><div id="summary"></div></div></div>
+  </main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const W = 1000, H = 625;
+  const $ = id => document.getElementById(id);
+  const canvas = $('c');
+  const ctx = canvas.getContext('2d');
+  const wrap = $('wrap');
+  const divider = $('divider');
+  const summaryEl = $('summary');
+
+  function seededRandom(seed){
+    let s = seed >>> 0;
+    return function(){ s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+
+  /* ============================================================
+     SCENA BASE
+     ============================================================ */
+  const scene = document.createElement('canvas');
+  scene.width = W; scene.height = H;
+  const sctx = scene.getContext('2d');
+
+  function poly(c, pts){ c.beginPath(); c.moveTo(pts[0][0],pts[0][1]);
+    for (let i=1;i<pts.length;i++) c.lineTo(pts[i][0],pts[i][1]); c.closePath(); c.fill(); }
+  function rrect(c,x,y,w,h,r){ c.beginPath();
+    c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r);
+    c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); c.fill(); }
+  function cloud(c,x,y,rx,ry){
+    c.beginPath(); c.ellipse(x,y,rx,ry,0,0,Math.PI*2); c.fill();
+    c.beginPath(); c.ellipse(x+rx*0.6,y-ry*0.4,rx*0.75,ry*0.9,0,0,Math.PI*2); c.fill();
+    c.beginPath(); c.ellipse(x-rx*0.55,y+ry*0.1,rx*0.7,ry*0.85,0,0,Math.PI*2); c.fill();
+  }
+
+  function drawScene(c){
+    let g = c.createLinearGradient(0,0,0,360);
+    g.addColorStop(0,'#a9d6f5'); g.addColorStop(1,'#eaf6ff');
+    c.fillStyle = g; c.fillRect(0,0,W,360);
+
+    c.fillStyle='rgba(255,234,167,0.4)';
+    c.beginPath(); c.arc(128,92,64,0,Math.PI*2); c.fill();
+    c.fillStyle='#fff8d6';
+    c.beginPath(); c.arc(128,92,40,0,Math.PI*2); c.fill();
+
+    c.fillStyle='rgba(255,255,255,0.95)';
+    cloud(c,336,98,66,24); cloud(c,392,84,48,27); cloud(c,288,88,40,21);
+    c.fillStyle='rgba(255,255,255,0.8)';
+    cloud(c,716,72,58,21); cloud(c,764,60,42,23);
+
+    c.strokeStyle='#3b4a5e'; c.lineWidth=2.4; c.lineCap='round';
+    c.beginPath(); c.moveTo(540,120); c.quadraticCurveTo(549,112,558,120);
+    c.quadraticCurveTo(567,112,576,120); c.stroke();
+    c.beginPath(); c.moveTo(592,100); c.quadraticCurveTo(599,94,606,100);
+    c.quadraticCurveTo(613,94,620,100); c.stroke();
+
+    c.fillStyle='#8ba4c0'; poly(c,[[-20,366],[150,236],[320,366]]);
+    c.fillStyle='#9db3cb'; poly(c,[[180,366],[360,254],[540,366]]);
+    c.fillStyle='#8ba4c0'; poly(c,[[600,366],[780,228],[960,366]]);
+    c.fillStyle='#9db3cb'; poly(c,[[840,366],[980,262],[1120,366]]);
+
+    g = c.createLinearGradient(0,360,0,625);
+    g.addColorStop(0,'#74b357'); g.addColorStop(1,'#4d8d3c');
+    c.fillStyle = g; c.fillRect(0,360,W,265);
+
+    c.fillStyle='#727b8b'; c.fillRect(0,496,W,88);
+    c.fillStyle='#9aa4b4'; c.fillRect(0,496,W,6); c.fillRect(0,578,W,6);
+    c.fillStyle='#eef2f7';
+    [30,140,250,360,760,870].forEach(x => rrect(c,x,536,64,8,4));
+    c.fillStyle='#5f9e4a'; c.fillRect(0,584,W,41);
+
+    c.fillStyle='#ffd166';
+    [[60,468,5],[92,482,4],[152,464,4.5],[212,478,5],[642,472,5],[678,486,4],[962,468,5],[932,484,4]]
+      .forEach(([x,y,r]) => { c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fill(); });
+
+    c.fillStyle='#b6463c'; poly(c,[[18,302],[146,226],[274,302]]);
+    c.fillStyle='#f2e6d0'; c.fillRect(42,302,208,102);
+    c.fillStyle='#dccdb2'; c.fillRect(42,302,208,8);
+    c.fillStyle='#8fc4e8'; c.fillRect(68,330,52,46);
+    c.strokeStyle='#7a6a52'; c.lineWidth=4; c.strokeRect(68,330,52,46);
+    c.beginPath(); c.moveTo(94,330); c.lineTo(94,376);
+    c.moveTo(68,353); c.lineTo(120,353); c.stroke();
+    c.fillStyle='#8fc4e8'; c.fillRect(176,330,52,46);
+    c.strokeRect(176,330,52,46);
+    c.beginPath(); c.moveTo(202,330); c.lineTo(202,376);
+    c.moveTo(176,353); c.lineTo(228,353); c.stroke();
+    c.fillStyle='#8a5a3b'; c.fillRect(128,348,36,56);
+    c.fillStyle='#e8c86a';
+    c.beginPath(); c.arc(157,378,3,0,Math.PI*2); c.fill();
+
+    c.fillStyle='#7a5230'; c.fillRect(300,380,22,80);
+    c.fillStyle='#5cae55';
+    c.beginPath(); c.arc(278,374,38,0,Math.PI*2); c.fill();
+    c.beginPath(); c.arc(344,372,40,0,Math.PI*2); c.fill();
+    c.fillStyle='#4e9d4a';
+    c.beginPath(); c.arc(311,352,52,0,Math.PI*2); c.fill();
+    c.fillStyle='#63b95c';
+    c.beginPath(); c.arc(311,322,36,0,Math.PI*2); c.fill();
+
+    c.fillStyle='#7a5230'; c.fillRect(678,380,24,86);
+    c.fillStyle='#5cae55';
+    c.beginPath(); c.arc(656,372,42,0,Math.PI*2); c.fill();
+    c.beginPath(); c.arc(724,370,44,0,Math.PI*2); c.fill();
+    c.fillStyle='#4e9d4a';
+    c.beginPath(); c.arc(690,348,58,0,Math.PI*2); c.fill();
+    c.fillStyle='#63b95c';
+    c.beginPath(); c.arc(690,314,40,0,Math.PI*2); c.fill();
+
+    c.fillStyle='#4b5563'; c.fillRect(896,190,9,240);
+    c.strokeStyle='#4b5563'; c.lineWidth=9;
+    c.beginPath(); c.moveTo(900,190);
+    c.quadraticCurveTo(900,164,866,164); c.lineTo(836,164); c.stroke();
+    c.fillStyle='rgba(255,233,168,0.4)';
+    c.beginPath(); c.arc(830,164,34,0,Math.PI*2); c.fill();
+    c.fillStyle='#fff3c4';
+    c.beginPath(); c.ellipse(830,164,20,13,0,0,Math.PI*2); c.fill();
+
+    c.fillStyle='#3b6ea5';
+    c.beginPath(); c.moveTo(788,412); c.lineTo(812,412);
+    c.lineTo(806,452); c.lineTo(794,452); c.closePath(); c.fill();
+    c.fillStyle='#f0c9a0';
+    c.beginPath(); c.arc(800,390,17,0,Math.PI*2); c.fill();
+    c.fillStyle='#4a3728';
+    c.beginPath(); c.arc(800,384,17,Math.PI,0); c.fill();
+    c.strokeStyle='#2f4a6b'; c.lineWidth=11; c.lineCap='round';
+    c.beginPath(); c.moveTo(794,452); c.lineTo(787,486);
+    c.moveTo(806,452); c.lineTo(813,486); c.stroke();
+    c.strokeStyle='#f0c9a0'; c.lineWidth=9;
+    c.beginPath(); c.moveTo(788,416); c.lineTo(778,438);
+    c.moveTo(812,416); c.lineTo(822,438); c.stroke();
+
+    c.fillStyle='#d94b4b'; rrect(c,470,512,180,40,10);
+    c.fillStyle='#e86969';
+    c.beginPath(); c.moveTo(500,512); c.lineTo(516,490);
+    c.lineTo(594,490); c.lineTo(610,512); c.closePath(); c.fill();
+    c.fillStyle='#bcd9f2'; c.fillRect(516,495,30,15); c.fillRect(552,495,30,15);
+    c.fillStyle='#2b3038';
+    c.beginPath(); c.arc(505,556,15,0,Math.PI*2); c.fill();
+    c.beginPath(); c.arc(618,556,15,0,Math.PI*2); c.fill();
+    c.fillStyle='#8b95a4';
+    c.beginPath(); c.arc(505,556,6,0,Math.PI*2); c.fill();
+    c.beginPath(); c.arc(618,556,6,0,Math.PI*2); c.fill();
+
+    c.fillStyle='#8a6a4a'; c.fillRect(488,372,24,60);
+    c.fillStyle='#fdfdfb'; rrect(c,368,172,264,204,8);
+    c.strokeStyle='#c9cfd8'; c.lineWidth=3;
+    c.beginPath(); c.rect(368.5,172.5,263,203); c.stroke();
+    c.fillStyle='#111'; c.textAlign='center';
+    c.font='bold 56px monospace'; c.fillText('E', 500, 234);
+    c.font='bold 36px monospace'; c.fillText('F P', 500, 280);
+    c.font='bold 26px monospace'; c.fillText('T O Z', 500, 316);
+    c.font='bold 19px monospace'; c.fillText('L P E D', 500, 346);
+    c.font='bold 13px monospace'; c.fillText('P E C F D', 500, 368);
+    c.textAlign='start';
+  }
+  /* ============================================================
+     SCENE (disegni originali) — 1000 x 625, centro maculare (500,300)
+     ============================================================ */
+  function lin(c,x0,y0,x1,y1,stops){ const g=c.createLinearGradient(x0,y0,x1,y1); stops.forEach(s=>g.addColorStop(s[0],s[1])); return g; }
+  function rad(c,x,y,r0,r1,stops){ const g=c.createRadialGradient(x,y,r0,x,y,r1); stops.forEach(s=>g.addColorStop(s[0],s[1])); return g; }
+  function glow(c,x,y,r,col,a){ c.fillStyle=rad(c,x,y,0,r,[[0,col.replace('A',a)],[1,col.replace('A',0)]]); c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fill(); }
+  function wrapText(c,text,x,y,maxW,lh){
+    const words=text.split(' '); let line='';
+    for(const w of words){ const t=line?line+' '+w:w; if(c.measureText(t).width>maxW && line){ c.fillText(line,x,y); y+=lh; line=w; } else line=t; }
+    if(line){ c.fillText(line,x,y); y+=lh; } return y;
+  }
+
+  /* ---------- 1. GOLFO AL TRAMONTO ---------- */
+  function sceneGolfo(c){
+    const HZ=345;
+    c.fillStyle=lin(c,0,0,0,HZ,[[0,'#16223f'],[0.35,'#3b4a78'],[0.68,'#b9796a'],[0.88,'#eea56a'],[1,'#f7c98a']]);
+    c.fillRect(0,0,W,HZ);
+    // nuvole sottili
+    c.save(); c.globalAlpha=.55;
+    [[180,120,190,9,'#e7a58f'],[300,150,140,6,'#d8917f'],[690,95,230,8,'#e9b19a'],[820,140,150,6,'#f0c0a2'],[120,60,120,5,'#9b88a6']].forEach(([x,y,rx,ry,col])=>{ c.fillStyle=col; c.beginPath(); c.ellipse(x,y,rx,ry,0,0,Math.PI*2); c.fill(); });
+    c.restore();
+    // sole basso
+    /*sole*/
+    // vulcano (due cime) con foschia
+    c.fillStyle=lin(c,0,200,0,HZ,[[0,'#4a3e5e'],[1,'#6d5a72']]);
+    c.beginPath(); c.moveTo(330,HZ); c.bezierCurveTo(420,300,480,232,535,214); c.lineTo(552,206); c.bezierCurveTo(565,214,575,222,590,226);
+    c.bezierCurveTo(610,214,625,196,642,190); c.lineTo(660,192); c.bezierCurveTo(720,236,820,300,930,HZ); c.closePath(); c.fill();
+    c.fillStyle=lin(c,0,230,0,HZ,[[0,'rgba(247,201,138,0)'],[1,'rgba(247,201,138,.45)']]); c.fillRect(300,230,660,HZ-230);
+    // sole basso, davanti al pendio del vulcano
+    glow(c,858,262,190,'rgba(255,214,150,A)',.6);
+    c.fillStyle='#fff1cf'; c.beginPath(); c.arc(858,262,21,0,Math.PI*2); c.fill();
+    // costa lontana con luci
+    c.fillStyle='#5d4c66'; c.fillRect(250,HZ-12,750,12);
+    for(let i=0;i<160;i++){ const x=260+((i*53)%740), y=HZ-10+((i*17)%9); c.fillStyle=i%3?'rgba(255,214,150,.85)':'rgba(255,240,210,.9)'; c.fillRect(x,y,2,2); }
+    // mare
+    c.fillStyle=lin(c,0,HZ,0,H,[[0,'#7a7aa0'],[0.15,'#45577f'],[1,'#17223a']]); c.fillRect(0,HZ,W,H-HZ);
+    // riflesso del sole
+    for(let i=0;i<34;i++){ const y=HZ+4+i*7.2, w=60-i*1.2+((i*37)%17), a=0.75-i*0.02; c.fillStyle='rgba(255,214,160,'+Math.max(.08,a).toFixed(2)+')'; c.fillRect(858-w/2+((i*13)%11)-5,y,w,2.2); }
+    // onde
+    c.strokeStyle='rgba(200,210,235,.18)'; c.lineWidth=1.4;
+    for(let i=0;i<60;i++){ const y=HZ+12+((i*29)%250), x=(i*97)%1000, l=18+(i%5)*8; c.beginPath(); c.moveTo(x,y); c.quadraticCurveTo(x+l/2,y-2,x+l,y); c.stroke(); }
+    // castello sull'isolotto al centro
+    c.fillStyle='#3a3142'; c.beginPath(); c.moveTo(430,HZ+18); c.lineTo(445,HZ+2); c.lineTo(575,HZ+2); c.lineTo(590,HZ+18); c.closePath(); c.fill();
+    c.fillStyle=lin(c,0,270,0,HZ,[[0,'#c9a27a'],[1,'#8f6e58']]);
+    c.fillRect(448,286,124,HZ-284); c.fillRect(468,266,34,22); c.fillRect(528,262,30,26);
+    c.fillStyle='#7c5d4b'; for(let x=448;x<572;x+=10) c.fillRect(x,280,6,6); for(let x=468;x<502;x+=8) c.fillRect(x,260,5,6); for(let x=528;x<558;x+=8) c.fillRect(x,256,5,6);
+    c.fillStyle='#ffd98f'; [[462,305],[486,305],[510,305],[534,305],[556,305],[482,276],[540,274],[474,322],[522,322],[548,322]].forEach(([x,y])=>c.fillRect(x,y,5,8));
+    c.strokeStyle='#5b4536'; c.lineWidth=1.2; c.beginPath(); c.moveTo(543,262); c.lineTo(543,244); c.stroke();
+    c.fillStyle='#d24b4b'; c.beginPath(); c.moveTo(543,244); c.lineTo(556,248); c.lineTo(543,252); c.closePath(); c.fill();
+    // barca a vela davanti al castello
+    c.fillStyle='#f4ead8'; c.beginPath(); c.moveTo(628,352); c.lineTo(628,300); c.lineTo(652,350); c.closePath(); c.fill();
+    c.fillStyle='#e6d4b8'; c.beginPath(); c.moveTo(625,350); c.lineTo(625,312); c.lineTo(610,350); c.closePath(); c.fill();
+    c.fillStyle='#2c2633'; c.beginPath(); c.moveTo(604,352); c.lineTo(658,352); c.lineTo(650,360); c.lineTo(612,360); c.closePath(); c.fill();
+    // città sulla collina a sinistra
+    for(let r=0;r<7;r++){
+      for(let i=0;i<9;i++){
+        const x=i*36-10+((r*17)%20), bw=34, y=210+r*38+i*6, bh=60;
+        if(x>330-r*10) continue;
+        const cols=['#e7c9a1','#d9a87e','#c98e6a','#e3bd8f','#cfa27c','#b97b5e'];
+        c.fillStyle=cols[(r*3+i)%cols.length]; c.fillRect(x,y,bw,bh);
+        c.fillStyle='rgba(0,0,0,.18)'; c.fillRect(x+bw-6,y,6,bh);
+        c.fillStyle='#a45a43'; c.fillRect(x-2,y-5,bw+4,6);
+        for(let wy=y+10;wy<y+bh-6;wy+=14) for(let wx=x+5;wx<x+bw-8;wx+=9){ c.fillStyle=((wx+wy+r)%5===0)?'#ffd98f':'rgba(60,40,40,.55)'; c.fillRect(wx,wy,4,7); }
+      }
+    }
+    // porto con alberi delle barche a destra
+    c.fillStyle='#2e2a38'; c.fillRect(780,470,220,10);
+    for(let i=0;i<9;i++){ const x=800+i*22, h=90+((i*23)%40); c.strokeStyle='rgba(235,225,210,.85)'; c.lineWidth=1.5; c.beginPath(); c.moveTo(x,470); c.lineTo(x,470-h); c.stroke();
+      c.fillStyle='#efe6d6'; c.beginPath(); c.moveTo(x-12,470); c.lineTo(x+12,470); c.lineTo(x+8,480); c.lineTo(x-8,480); c.closePath(); c.fill(); }
+    // pini a ombrello ai lati
+    function pino(x,y,s){ c.fillStyle='#1d2418'; c.fillRect(x-3*s,y,6*s,120*s); c.beginPath(); c.ellipse(x,y,70*s,24*s,0,0,Math.PI*2); c.fill(); c.beginPath(); c.ellipse(x-30*s,y+6*s,40*s,16*s,0,0,Math.PI*2); c.fill(); c.beginPath(); c.ellipse(x+34*s,y+4*s,44*s,17*s,0,0,Math.PI*2); c.fill(); }
+    pino(60,120,1.1); pino(960,160,1);
+    // terrazza in primo piano
+    c.fillStyle=lin(c,0,548,0,H,[[0,'#d9cbb3'],[1,'#a89880']]); c.fillRect(0,548,W,14); c.fillRect(0,610,W,15);
+    for(let x=10;x<W;x+=34){ c.fillStyle=lin(c,x,0,x+16,0,[[0,'#cdbfa6'],[0.5,'#efe4cf'],[1,'#b3a38a']]); c.beginPath(); c.moveTo(x,562); c.quadraticCurveTo(x-4,586,x+3,610); c.lineTo(x+15,610); c.quadraticCurveTo(x+22,586,x+18,562); c.closePath(); c.fill(); }
+  }
+
+  /* ---------- 2. PAGINA DI LETTURA ---------- */
+  function sceneLettura(c){
+    c.fillStyle=lin(c,0,0,W,H,[[0,'#3a2a1e'],[1,'#22170f']]); c.fillRect(0,0,W,H);
+    for(let i=0;i<40;i++){ c.strokeStyle='rgba(255,220,170,.05)'; c.lineWidth=2; c.beginPath(); c.moveTo(0,i*17); c.bezierCurveTo(300,i*17+8,700,i*17-8,W,i*17+4); c.stroke(); }
+    glow(c,930,40,260,'rgba(255,224,170,A)',.35);
+    // ombra e pagina
+    c.fillStyle='rgba(0,0,0,.45)'; c.fillRect(196,34,620,580);
+    c.fillStyle=lin(c,180,0,820,0,[[0,'#efe7d6'],[0.5,'#fbf6ea'],[1,'#ece3d0']]); c.fillRect(186,24,620,580);
+    c.fillStyle='#1b1b1b'; c.textAlign='center';
+    c.font='600 13px Georgia, serif'; c.fillText('CRONACHE DEL GOLFO  ·  GIOVEDÌ', 496, 52);
+    c.fillRect(214,60,564,1.5); c.fillRect(214,64,564,.6);
+    c.font='700 40px Georgia, serif'; c.fillText('Il mare d’inverno', 496, 106);
+    c.font='italic 17px Georgia, serif'; c.fillStyle='#3a3a3a'; c.fillText('Una passeggiata sul lungomare, tra luce bassa e barche ferme', 496, 132);
+    c.textAlign='start'; c.fillStyle='#202020';
+    const T='Al mattino il lungomare è quasi vuoto. Il sole basso accende le facciate dei palazzi e il mare, calmo e lucido, riflette il profilo del vulcano. I pescatori sistemano le reti mentre qualche gabbiano si ferma sulle bitte del porto. È il momento in cui la città sembra respirare piano, prima del traffico e delle voci. Chi passeggia si ferma a guardare le barche e il castello sull’acqua, che cambia colore con il passare delle ore. Nel pomeriggio la luce diventa dorata e le ombre si allungano sulle piazze. ';
+    c.font='19px Georgia, serif'; let y=wrapText(c,T+T.slice(0,180),214,168,270,25);
+    c.font='16px Georgia, serif'; wrapText(c,T.slice(120)+T.slice(0,200),214,y+6,270,21);
+    // colonna destra con foto e testo
+    c.fillStyle=lin(c,0,160,0,300,[[0,'#7f93b8'],[0.55,'#e7b07c'],[0.56,'#3e5578'],[1,'#22304c']]); c.fillRect(510,156,268,150);
+    c.fillStyle='#4a3e5e'; c.beginPath(); c.moveTo(560,240); c.lineTo(640,196); c.lineTo(660,204); c.lineTo(740,240); c.closePath(); c.fill();
+    c.fillStyle='#202020'; c.font='italic 12px Georgia, serif'; c.fillText('Il golfo al tramonto visto dalla collina.',512,322);
+    c.font='17px Georgia, serif'; y=wrapText(c,T.slice(40)+T.slice(0,90),512,350,266,22);
+    c.font='14px Georgia, serif'; y=wrapText(c,T.slice(200),512,y+4,266,18);
+    c.font='11px Georgia, serif'; wrapText(c,T.slice(0,260),512,y+6,266,14);
+    // piega e ombra centrale
+    c.fillStyle='rgba(0,0,0,.05)'; c.fillRect(494,140,4,460);
+    // matita sul tavolo
+    c.save(); c.translate(870,520); c.rotate(-0.5); c.fillStyle='#e0b84a'; c.fillRect(-80,-6,150,12); c.fillStyle='#f2d6a8'; c.beginPath(); c.moveTo(70,-6); c.lineTo(92,0); c.lineTo(70,6); c.closePath(); c.fill(); c.fillStyle='#c46b6b'; c.fillRect(-92,-6,12,12); c.restore();
+  }
+
+  /* ---------- 3. GRIGLIA DI AMSLER ---------- */
+  function sceneAmsler(c){
+    c.fillStyle=lin(c,0,0,0,H,[[0,'#2b2f36'],[1,'#16181d']]); c.fillRect(0,0,W,H);
+    const s=520, x0=500-s/2, y0=300-s/2, n=20, st=s/n;
+    c.fillStyle='rgba(0,0,0,.5)'; c.fillRect(x0+10,y0+12,s,s);
+    c.fillStyle='#fbfaf6'; c.fillRect(x0,y0,s,s);
+    c.strokeStyle='#1a1a1a'; c.lineWidth=1.6;
+    for(let i=0;i<=n;i++){ c.beginPath(); c.moveTo(x0+i*st,y0); c.lineTo(x0+i*st,y0+s); c.stroke(); c.beginPath(); c.moveTo(x0,y0+i*st); c.lineTo(x0+s,y0+i*st); c.stroke(); }
+    c.lineWidth=3; c.strokeRect(x0,y0,s,s);
+    c.fillStyle='#111'; c.beginPath(); c.arc(500,300,7,0,Math.PI*2); c.fill();
+    c.fillStyle='#c9cdd4'; c.font='italic 16px Georgia, serif'; c.textAlign='center';
+    c.fillText('Griglia di Amsler — fissa il punto centrale con un occhio alla volta',500,604);
+    c.textAlign='start';
+  }
+
+  /* ---------- 4. OTTOTIPO ---------- */
+  function sceneOttotipo(c){
+    c.fillStyle=lin(c,0,0,W,0,[[0,'#2a2d33'],[0.5,'#3a3e46'],[1,'#2a2d33']]); c.fillRect(0,0,W,H);
+    c.fillStyle='rgba(255,255,255,.03)'; for(let x=0;x<W;x+=50) c.fillRect(x,0,1,H);
+    glow(c,500,300,420,'rgba(235,245,255,A)',.18);
+    c.fillStyle='#16181c'; c.fillRect(322,16,356,592);
+    c.fillStyle=lin(c,0,26,0,600,[[0,'#ffffff'],[1,'#f1f4f8']]); c.fillRect(332,26,336,572);
+    const rows=[['E',96,'1/10'],['F P',62,'2/10'],['T O Z',46,'3/10'],['L P E D',36,'4/10'],['P E C F D',29,'5/10'],['E D F C Z P',23,'6/10'],['F E L O P Z D',19,'7/10'],['D E F P O T E C',15,'8/10'],['L E F O D P C T',12,'9/10'],['F D P L T C E O',10,'10/10']];
+    let y=104; c.textAlign='center';
+    rows.forEach(([t,sz,lab],i)=>{ c.fillStyle='#0d0d0d'; c.font='700 '+sz+'px "Helvetica Neue", Arial, sans-serif'; c.fillText(t.split(' ').join('  '),500,y);
+      c.fillStyle='#8a8f98'; c.font='11px Arial, sans-serif'; c.fillText(lab,644,y-sz*0.32);
+      if(i===4){ c.fillStyle='#c0392b'; c.fillRect(352,y+10,296,2); }
+      y+= sz*0.82 + 15; });
+    c.textAlign='start';
+    c.fillStyle='#8b9099'; c.font='13px Georgia, serif'; c.fillText('Ottotipo — lettura a 5 metri',344,592);
+  }
+
+  /* ---------- 5. STRADA DI NOTTE ---------- */
+  function sceneNotte(c){
+    const VX=500, VY=318;
+    c.fillStyle=lin(c,0,0,0,VY,[[0,'#05070f'],[1,'#1c2440']]); c.fillRect(0,0,W,VY);
+    for(let i=0;i<70;i++){ c.fillStyle='rgba(255,255,255,'+(0.3+((i*7)%5)/10)+')'; c.fillRect((i*137)%1000,(i*61)%200,1.5,1.5); }
+    c.fillStyle='#f4efd9'; c.beginPath(); c.arc(820,70,18,0,Math.PI*2); c.fill(); glow(c,820,70,70,'rgba(240,235,210,A)',.25);
+    // palazzi in prospettiva
+    function lato(sign){
+      for(let k=0;k<6;k++){
+        const xa = VX + sign*(40 + k*k*16 + k*30), xb = VX + sign*(40 + (k+1)*(k+1)*16 + (k+1)*30);
+        const ta = VY - 40 - k*k*12 - k*20, tb = VY - 40 - (k+1)*(k+1)*12 - (k+1)*20;
+        const ba = VY + 6 + k*k*5 + k*10, bb = VY + 6 + (k+1)*(k+1)*5 + (k+1)*10;
+        c.fillStyle = k%2 ? '#1b1f2c' : '#22283a';
+        c.beginPath(); c.moveTo(xa,ta); c.lineTo(xb,tb); c.lineTo(xb,bb); c.lineTo(xa,ba); c.closePath(); c.fill();
+        for(let f=0;f<5;f++) for(let g=0;g<3;g++){
+          const t=(g+0.5)/3, u=(f+0.6)/6;
+          const x=xa+(xb-xa)*t, yt=ta+(tb-ta)*t, yb=ba+(bb-ba)*t, yy=yt+(yb-yt)*u;
+          const sz=(Math.abs(xb-xa)/3)*0.35;
+          if(((k*7+f*3+g)%4)!==0){ c.fillStyle=((k+f+g)%3)?'rgba(255,200,120,.85)':'rgba(255,230,180,.9)'; c.fillRect(x-sz/2,yy,sz,sz*1.3); }
+        }
+      }
+    }
+    lato(-1); lato(1);
+    // strada
+    c.fillStyle='#14161c'; c.beginPath(); c.moveTo(VX-26,VY+4); c.lineTo(VX+26,VY+4); c.lineTo(W+200,H); c.lineTo(-200,H); c.closePath(); c.fill();
+    c.fillStyle='#2a2d36'; c.beginPath(); c.moveTo(VX-30,VY+4); c.lineTo(VX-26,VY+4); c.lineTo(-200,H); c.lineTo(-320,H); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(VX+26,VY+4); c.lineTo(VX+30,VY+4); c.lineTo(W+320,H); c.lineTo(W+200,H); c.closePath(); c.fill();
+    for(let i=0;i<9;i++){ const t0=Math.pow(i/9,2), t1=Math.pow((i+0.45)/9,2); const y0=VY+4+(H-VY)*t0, y1=VY+4+(H-VY)*t1; const w0=1+t0*14, w1=1+t1*14; c.fillStyle='rgba(235,235,225,.75)'; c.beginPath(); c.moveTo(VX-w0/2,y0); c.lineTo(VX+w0/2,y0); c.lineTo(VX+w1/2,y1); c.lineTo(VX-w1/2,y1); c.closePath(); c.fill(); }
+    // insegna farmacia (croce verde)
+    c.fillStyle='#0f1a14'; c.fillRect(812,190,46,46);
+    c.fillStyle='#3bff8a'; c.fillRect(828,196,14,34); c.fillRect(818,206,34,14); glow(c,835,213,60,'rgba(60,255,140,A)',.35);
+    // auto davanti al centro (fanali posteriori)
+    c.fillStyle='#2b2f3a'; c.beginPath(); c.moveTo(462,300); c.lineTo(538,300); c.lineTo(548,330); c.lineTo(452,330); c.closePath(); c.fill();
+    c.fillStyle='#3a3f4d'; c.fillRect(470,288,60,14);
+    c.fillStyle='#ff3b30'; c.fillRect(456,314,16,6); c.fillRect(528,314,16,6); glow(c,464,317,26,'rgba(255,60,40,A)',.5); glow(c,536,317,26,'rgba(255,60,40,A)',.5);
+    c.fillStyle='#e9e9e9'; c.fillRect(488,318,24,7); c.fillStyle='#111'; c.font='bold 6px Arial'; c.fillText('NA 123',489,324);
+    // auto in arrivo (fari)
+    [[590,352],[626,352]].forEach(([x,y])=>{ glow(c,x,y,70,'rgba(255,250,230,A)',.55); c.fillStyle='#fffbe8'; c.beginPath(); c.ellipse(x,y,9,6,0,0,Math.PI*2); c.fill(); });
+    c.fillStyle='#191c24'; c.fillRect(578,356,60,20);
+    // semaforo
+    c.fillStyle='#22252c'; c.fillRect(392,190,6,130); c.fillStyle='#111'; c.fillRect(384,170,22,52);
+    c.fillStyle='#331'; c.beginPath(); c.arc(395,180,6,0,7); c.fill(); c.beginPath(); c.arc(395,196,6,0,7); c.fill();
+    c.fillStyle='#39ff7a'; c.beginPath(); c.arc(395,212,6,0,7); c.fill(); glow(c,395,212,28,'rgba(57,255,122,A)',.5);
+    // lampioni
+    LAMPS.forEach(([x,y,s])=>{ c.strokeStyle='#2c303a'; c.lineWidth=4*s; c.beginPath(); c.moveTo(x,y+150*s); c.lineTo(x,y); c.stroke();
+      glow(c,x,y,90*s,'rgba(255,210,140,A)',.45); c.fillStyle='#ffe6b0'; c.beginPath(); c.ellipse(x,y,9*s,5*s,0,0,Math.PI*2); c.fill(); });
+  }
+  const LAMPS=[[120,120,1.6],[260,210,1.05],[360,262,.72],[640,262,.72],[740,210,1.05],[880,120,1.6]];
+
+  /* ---------- 6. TAVOLA DEI COLORI ---------- */
+  function sceneColori(c){
+    c.fillStyle=lin(c,0,0,0,H,[[0,'#2b2f36'],[1,'#16181d']]); c.fillRect(0,0,W,H);
+    c.fillStyle='#efe9dc'; c.beginPath(); c.arc(500,300,270,0,Math.PI*2); c.fill();
+    const m=document.createElement('canvas'); m.width=W; m.height=H; const mc=m.getContext('2d');
+    mc.fillStyle='#000'; mc.font='bold 320px Arial, sans-serif'; mc.textAlign='center'; mc.textBaseline='middle'; mc.fillText('74',500,310);
+    const md=mc.getImageData(0,0,W,H).data;
+    const r=seededRandom(7474), dots=[];
+    const IN=['#d98a4e','#e09a5a','#cf7f48','#e6a066','#d48f55'], OUT=['#9fa85a','#a8b062','#95a050','#b0b46a','#a2aa5e'];
+    for(let tries=0;tries<30000 && dots.length<2600;tries++){
+      const a=r()*Math.PI*2, d=Math.sqrt(r())*260, x=500+Math.cos(a)*d, y=300+Math.sin(a)*d, rr=3.5+r()*7.5;
+      if(dots.some(o=>(o.x-x)*(o.x-x)+(o.y-y)*(o.y-y)<(o.r+rr+1)*(o.r+rr+1))) continue;
+      dots.push({x,y,r:rr});
+      const inside=md[((Math.round(y)*W+Math.round(x))*4)+3]>0;
+      const pal=inside?IN:OUT; c.fillStyle=pal[Math.floor(r()*pal.length)];
+      c.beginPath(); c.arc(x,y,rr,0,Math.PI*2); c.fill();
+    }
+    c.fillStyle='#c9cdd4'; c.font='italic 16px Georgia, serif'; c.textAlign='center';
+    c.fillText('Tavola dei colori — chi vede bene i colori legge il numero 74',500,604); c.textAlign='start';
+  }
+
+  /* ---------- 7. BANCO DEL MERCATO (frutta e verdura) ---------- */
+  function sceneMercato(c, w0, h0){
+    const w=w0||W, h=h0||H;
+    c.fillStyle=lin(c,0,0,0,h,[[0,'#1d232c'],[1,'#10141a']]); c.fillRect(0,0,w,h);
+    const r=seededRandom(9090);
+    const mx=22, t0=58, gp=10, cw=(w-2*mx-2*gp)/3, chh=(h-t0-27-gp)/2, sc=Math.sqrt(cw*chh/(312*262));
+    const K=['pomodori','arance','limoni','mele','mirtilli','ciliegie'];
+    const CR=K.map((k,i)=>[mx+(i%3)*(cw+gp), t0+Math.floor(i/3)*(chh+gp), cw, chh, k]);
+    const T={
+      pomodori:{n:'Pomodori', r:[22,40], col:[['#e8412e','#b8180f','#6e0b06'],['#f05a2a','#c22a12','#701005'],['#d93a2a','#a81a10','#5e0a05']], stem:'star'},
+      arance:{n:'Arance', r:[24,34], col:[['#ffb347','#f07c12','#9a4705']], dimple:true},
+      limoni:{n:'Limoni', r:[21,27], col:[['#fff27a','#f1cf1c','#a88a06']], ell:1.32},
+      mele:{n:'Mele verdi', r:[24,33], col:[['#b9ec6a','#6fb02c','#2f5e0f'],['#c8f07a','#7cbc32','#38661a']], stem:'stick'},
+      mirtilli:{n:'Mirtilli e prugne', r:[10,16], col:[['#7c8fe0','#33479e','#141e52'],['#9a73c9','#5a2f86','#2a1240']]},
+      ciliegie:{n:'Ciliegie', r:[15,19], col:[['#f2576c','#b8102e','#5c0614']], stem:'cherry'}
+    };
+    CR.forEach(([x,y,w,h,k])=>{ const s0=sc;
+      // cassetta di legno
+      c.fillStyle='#6b4a2b'; c.fillRect(x,y,w,h);
+      c.fillStyle='#4a321c'; c.fillRect(x+8,y+8,w-16,h-16);
+      const t=T[k], pts=[];
+      for(let i=0;i<40000 && pts.length<500;i++){
+        const rr=(t.r[0]+r()*(t.r[1]-t.r[0]))*s0, px=x+14+rr+r()*(w-28-2*rr), py=y+14+rr+r()*(h-28-2*rr);
+        if(pts.some(o=>(o.x-px)**2+(o.y-py)**2<((o.r+rr)*0.8)**2)) continue;
+        pts.push({x:px,y:py,r:rr,c:t.col[Math.floor(r()*t.col.length)],a:r()*Math.PI});
+      }
+      pts.sort((a,b)=>a.y-b.y).forEach(p=>{
+        const ex=t.ell||1; c.save(); c.translate(p.x,p.y); c.rotate(t.ell?p.a*0.4:0);
+        c.fillStyle='rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(3,5,p.r*ex,p.r*0.95,0,0,Math.PI*2); c.fill();
+        const g=c.createRadialGradient(-p.r*0.35,-p.r*0.4,p.r*0.1,0,0,p.r*1.15); g.addColorStop(0,p.c[0]); g.addColorStop(.55,p.c[1]); g.addColorStop(1,p.c[2]);
+        c.fillStyle=g; c.beginPath(); c.ellipse(0,0,p.r*ex,p.r,0,0,Math.PI*2); c.fill();
+        c.fillStyle='rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(-p.r*0.35*ex,-p.r*0.42,p.r*0.22*ex,p.r*0.13,-0.5,0,Math.PI*2); c.fill();
+        if(t.stem==='star'){ c.fillStyle='#3f8a22'; c.beginPath(); for(let j=0;j<10;j++){ const a=j*Math.PI/5+p.a, rr=j%2?p.r*0.12:p.r*0.42; c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr-p.r*0.05);} c.closePath(); c.fill(); }
+        if(t.stem==='stick'){ c.strokeStyle='#5a3a1a'; c.lineWidth=3; c.beginPath(); c.moveTo(0,-p.r*0.6); c.lineTo(p.r*0.15,-p.r*0.95); c.stroke(); c.fillStyle='#4f9a2a'; c.beginPath(); c.ellipse(p.r*0.35,-p.r*0.85,p.r*0.28,p.r*0.12,-0.5,0,Math.PI*2); c.fill(); }
+        if(t.stem==='cherry'){ c.strokeStyle='#4c7a26'; c.lineWidth=2; c.beginPath(); c.moveTo(0,-p.r*0.8); c.quadraticCurveTo(p.r*0.3,-p.r*1.8,p.r*(0.6+Math.cos(p.a)),-p.r*2.4); c.stroke(); }
+        if(t.dimple){ c.fillStyle='rgba(90,40,0,.5)'; c.beginPath(); c.arc(p.r*0.15,-p.r*0.1,2,0,Math.PI*2); c.fill(); }
+        c.restore();
+      });
+      // cartellino
+      c.fillStyle='#f3eee2'; c.fillRect(x+w/2-62,y+h-30,124,24); c.fillStyle='#2a2a2a'; c.font='italic 15px Georgia, serif'; c.textAlign='center'; c.fillText(t.n,x+w/2,y+h-13); c.textAlign='start';
+    });
+    // lampadina del banco
+    c.strokeStyle='#333'; c.lineWidth=2; c.beginPath(); c.moveTo(w/2,0); c.lineTo(w/2,18); c.stroke();
+    glow(c,w/2,30,160,'rgba(255,225,160,A)',.35); c.fillStyle='#fff3c8'; c.beginPath(); c.arc(w/2,30,11,0,Math.PI*2); c.fill();
+  }
+  const SCENES={
+    golfo:{name:'Golfo al tramonto', draw:sceneGolfo, lights:[[858,262,210]]},
+    lettura:{name:'Pagina di lettura', draw:sceneLettura, lights:[[930,40,200]]},
+    amsler:{name:'Griglia di Amsler', draw:sceneAmsler, lights:[]},
+    ottotipo:{name:'Ottotipo', draw:sceneOttotipo, lights:[[500,300,260]]},
+    colori:{name:'Tavola dei colori', draw:sceneColori, lights:[]},
+    mercato:{name:'Banco del mercato', draw:sceneMercato, lights:[[500,30,200]]},
+    notte:{name:'Strada di notte', draw:sceneNotte, lights:LAMPS.map(([x,y,s])=>[x,y,120*s]).concat([[590,352,120],[626,352,120],[835,213,70]])}
+  };
+
+  let curScene='golfo';
+  SCENES[curScene].draw(sctx);
+
+  /* ============================================================
+     PRE-BLURRED SCENE CACHE — chiave dell'ottimizzazione
+     ============================================================ */
+  const sceneBlur = document.createElement('canvas');
+  sceneBlur.width = W; sceneBlur.height = H;
+  const sbctx = sceneBlur.getContext('2d');
+  let cachedBlurKey = null;
+
+  function getBlurredScene(filterStr){
+    if (filterStr === 'none') return scene;
+    if (filterStr === cachedBlurKey) return sceneBlur;
+    sbctx.clearRect(0, 0, W, H);
+    sbctx.filter = filterStr;
+    sbctx.drawImage(scene, 0, 0);
+    sbctx.filter = 'none';
+    cachedBlurKey = filterStr;
+    return sceneBlur;
+  }
+
+  /* ============================================================
+     PATCH ATROFIA + DRUSEN
+     ============================================================ */
+  const PATCHES = (function(){
+    const rnd = seededRandom(2024);
+    const N = 26, arr = [];
+    for (let i = 0; i < N; i++){
+      arr.push({
+        ang: rnd() * Math.PI * 2, distNorm: rnd(),
+        sizeBase: 0.55 + rnd() * 0.85, phase: rnd() * Math.PI * 2,
+        wob1: 0.14 + rnd() * 0.16, wob2: 0.06 + rnd() * 0.11, wob3: rnd() * 0.14,
+        thresh: (i / N) * 0.85
+      });
+    }
+    return arr;
+  })();
+
+  const DRUSEN = (function(){
+    const rnd = seededRandom(777);
+    const N = 26, arr = [];
+    for (let i = 0; i < N; i++){
+      arr.push({ ang: rnd()*Math.PI*2, dist: 30 + rnd()*210,
+        r: 4 + rnd()*14, alpha: 0.4 + rnd()*0.5 });
+    }
+    return arr;
+  })();
+
+  const dCanvas = document.createElement('canvas');
+  dCanvas.width = W; dCanvas.height = H;
+  const dctx = dCanvas.getContext('2d');
+  const tCanvas = document.createElement('canvas');
+  tCanvas.width = W; tCanvas.height = H;
+  const tctx = tCanvas.getContext('2d');
+  const mCanvas = document.createElement('canvas');
+  mCanvas.width = W; mCanvas.height = H;
+  const mctx = mCanvas.getContext('2d');
+
+  /* Ondulazione morbida: prima sposta le colonne in verticale, poi le righe in orizzontale.
+     Le linee dritte diventano ondulate senza "strappi". amp in pixel, fall(x,y) 0..1 */
+  function wave(dst, src, amp, cx, cy, radius){
+    const x0 = Math.max(0, Math.floor(cx - radius)), x1 = Math.min(W, Math.ceil(cx + radius));
+    const y0 = Math.max(0, Math.floor(cy - radius)), y1 = Math.min(H, Math.ceil(cy + radius));
+    tctx.clearRect(0,0,W,H); tctx.drawImage(src,0,0);
+    const st = 2;
+    for (let x = x0; x < x1; x += st){
+      const n = Math.max(0, 1 - Math.abs(x - cx)/radius);
+      const f = n*n*(3-2*n);
+      if (f <= 0) continue;
+      const dy = (Math.sin(x*0.045)*0.65 + Math.sin(x*0.11+1.3)*0.35) * amp * f;
+      tctx.drawImage(src, x, 0, st, H, x, dy, st, H);
+    }
+    dst.clearRect(0,0,W,H); dst.drawImage(tCanvas,0,0);
+    for (let y = y0; y < y1; y += st){
+      const n = Math.max(0, 1 - Math.abs(y - cy)/radius);
+      const f = n*n*(3-2*n);
+      if (f <= 0) continue;
+      const dx = (Math.sin(y*0.05+0.7)*0.6 + Math.sin(y*0.13+2.1)*0.4) * amp * 0.8 * f;
+      dst.drawImage(tCanvas, 0, y, W, st, dx, y, W, st);
+    }
+  }
+
+  /* ============================================================
+     STATO
+     ============================================================ */
+  const DEFAULTS = {
+    myopia:0, hyperopia:0, astig:0,
+    coma:0, spherical:0, metamorph:0,
+    cataract:'none', catDens:0,
+    glaucoma:0,
+    macula:'none', macSev:0,
+    rdQuadrant:'none', rdExtent:0, rdMacula:'on', floaters:0,
+    dry:0, diab:0, diabHem:0, cvd:'none', cvdSev:0
+  };
+  const S = Object.assign({}, DEFAULTS);
+  let compare = true;
+  let split = 0.5;
+
+  /* ============================================================
+     RENDER
+     ============================================================ */
+  function render(){
+    if (cond==='daltonismo'){ renderDual(); return; }
+    ctx.clearRect(0,0,W,H);
+    drawSimulated();
+    if (!compare && S.cvd !== 'none' && S.cvdSev > 0 && cvdFade() > 0.02){
+      const sx = W/2;
+      ctx.save(); ctx.beginPath(); ctx.rect(0,0,sx,H); ctx.clip(); ctx.drawImage(scene,0,0); ctx.restore();
+      ctx.save(); ctx.shadowColor='rgba(0,0,0,.6)'; ctx.shadowBlur=10; ctx.fillStyle='#e7bc63'; ctx.fillRect(sx-1.5,0,3,H);
+      ctx.font='600 15px Georgia, serif'; ctx.letterSpacing='2px';
+      const lab=(txt,x,al)=>{ ctx.textAlign=al; const w=ctx.measureText(txt).width+22, bx= al==='right'? x-w : x; ctx.fillStyle='rgba(5,7,11,.78)'; ctx.beginPath(); ctx.roundRect(bx,H-46,w,30,15); ctx.fill(); ctx.fillStyle='#e7bc63'; ctx.fillText(txt, al==='right'? x-11 : x+11, H-25); };
+      const nm = (cond==='daltonismo' && EVOL[cond].stages[stage]) ? EVOL[cond].stages[stage].t.toUpperCase() : 'CON DISCROMATOPSIA';
+      lab('VISTA NORMALE', sx-14, 'right'); lab(nm==='IL TEST DEI COLORI' ? 'CON DALTONISMO' : nm, sx+14, 'left');
+      ctx.restore(); ctx.textAlign='start';
+    }
+    if (compare && split > 0){
+      const sx = split * W;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, sx, H);
+      ctx.clip();
+      ctx.drawImage(scene, 0, 0);
+      ctx.restore();
+    }
+  }
+
+  function drawSimulated(){
+    // ---------- parametri ----------
+    const tNow = performance.now()/1000;
+    // occhio secco: la vista si annebbia tra un battito di ciglia e l'altro (ciclo di 5 s)
+    let dryBlur = 0, blink = 0;
+    if (S.dry > 0){
+      const cyc = (tNow % 5) / 5;
+      dryBlur = (S.dry/100) * (0.4 + 4.2*Math.pow(cyc,1.6));
+      if (cyc > 0.965) blink = 1 - Math.abs((cyc-0.9825)/0.0175);
+    }
+    // retinopatia diabetica: nitidezza che oscilla (sbalzi di glicemia), poi colori spenti e meno luce
+    let diabBlur = 0; const dm = S.diab/100, dk = Math.max(0, Math.min(1, (dm-0.55)/0.4));
+    if (dm > 0){ const osc = 0.5 + 0.5*Math.sin(tNow*1.3 + 1.6*Math.sin(tNow*0.37)); diabBlur = Math.pow(dm,0.6) * (0.4 + 7.5*osc*osc); }
+    const achro = S.cvd==='achro' ? S.cvdSev/100*cvdFade() : 0;
+    const blurBase = achro*2.2 + S.myopia * 1.6 + S.hyperopia * 1.1 + S.astig * 0.35 + dryBlur + diabBlur;
+    const d = S.catDens / 100;
+    let catBlur = 0, contrast = 1, bright = 1;
+    if (S.cataract === 'nuclear'){
+      catBlur = 4.5*d; contrast = 1 - 0.45*d; bright = 1 - 0.10*d;
+    } else if (S.cataract === 'cortical'){
+      catBlur = 1.8*d; contrast = 1 - 0.20*d; bright = 1 + 0.08*d;
+    }
+
+    let maculaBlur = 0;
+    if (S.macula === 'dry')            maculaBlur = (S.macSev/100) * 1.2;
+    else if (S.macula === 'dry_atrophic') maculaBlur = (S.macSev/100) * 0.8;
+    else if (S.macula === 'wet')       maculaBlur = (S.macSev/100) * 0.4;
+
+    const totalBlur = blurBase + catBlur + maculaBlur;
+
+    const filters = [];
+    if (totalBlur > 0.01) filters.push('blur(' + totalBlur.toFixed(2) + 'px)');
+    if (contrast !== 1)   filters.push('contrast(' + contrast.toFixed(3) + ')');
+    if (bright !== 1)     filters.push('brightness(' + bright.toFixed(3) + ')');
+    if (S.cataract === 'nuclear' && d > 0){
+      filters.push('saturate(' + (1 - 0.20*d).toFixed(3) + ')');
+    }
+    if (dk > 0){ filters.push('saturate(' + (1 - 0.65*dk).toFixed(3) + ')'); filters.push('contrast(' + (1 - 0.32*dk).toFixed(3) + ')'); filters.push('brightness(' + (1 - 0.3*dk).toFixed(3) + ')'); }
+    const filterStr = filters.length ? filters.join(' ') : 'none';
+
+    // ---------- scena con blur (cached) ----------
+    const src = getBlurredScene(filterStr);
+
+    // ---------- metamorfopsia globale ----------
+    if (S.metamorph > 0.5){
+      const amt = S.metamorph / 100;
+      wave(mctx, src, 4 + amt*10, W/2, H/2, Math.max(W,H));
+      ctx.drawImage(mCanvas, 0, 0);
+    } else {
+      ctx.drawImage(src, 0, 0);
+    }
+
+    // ---------- astigmatismo: sfocatura in una sola direzione ----------
+    if (S.astig > 0.05){
+      const L = S.astig * 3.4, ang = 0, dx = Math.cos(ang)*L, dy = Math.sin(ang)*L;
+      const base = document.createElement('canvas'); base.width=W; base.height=H; base.getContext('2d').drawImage(ctx.canvas,0,0);
+      ctx.save();
+      const n = 6;
+      for (let i = 1; i <= n; i++){
+        ctx.globalAlpha = 0.5 / i + 0.08;
+        ctx.drawImage(base,  dx*i/n,  dy*i/n);
+        ctx.drawImage(base, -dx*i/n, -dy*i/n);
+      }
+      ctx.restore();
+    }
+
+    // ---------- coma (ghosting) ----------
+    if (S.coma > 0){
+      const a = S.coma / 100;
+      ctx.save();
+      ctx.globalAlpha = Math.min(0.45, a * 0.45);
+      const off = a * 9;
+      ctx.drawImage(src, off, off * 0.6);
+      ctx.globalAlpha = Math.min(0.28, a * 0.28);
+      ctx.drawImage(src, -off * 0.7, off * 0.35);
+      ctx.restore();
+    }
+
+    // ---------- aberrazione sferica / glare ----------
+    const haloAmt = Math.min(0.6, (S.spherical / 100) * 0.45
+                        + (S.cataract === 'cortical' ? d * 0.12 : 0));
+    if (haloAmt > 0.01){
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = haloAmt;
+      ctx.filter = 'blur(' + (12 + haloAmt * 26).toFixed(1) + 'px)';
+      ctx.drawImage(scene, 0, 0);
+      ctx.restore();
+      ctx.filter = 'none';
+      ctx.globalAlpha = 1;
+    }
+
+    // ---------- tinta cataratta ----------
+    if (S.cataract === 'nuclear' && d > 0){
+      ctx.save();
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.fillStyle = 'rgba(255, 224, 150, ' + (0.55*d).toFixed(3) + ')';
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+    if (S.cataract === 'cortical' && d > 0){
+      // velo leggero
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.fillStyle = 'rgba(235, 238, 240, ' + (0.16*d).toFixed(3) + ')';
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      // opacità a raggi che partono dalla periferia verso il centro
+      ctx.save();
+      ctx.filter = 'blur(10px)';
+      const cx = W/2, cy = H/2, R = Math.hypot(cx, cy);
+      const N = 11;
+      for (let i = 0; i < N; i++){
+        const a = i/N*Math.PI*2 + 0.35*Math.sin(i*2.1);
+        const len = R*(0.42 + 0.22*d + 0.08*Math.sin(i*3.7));
+        const wdt = 0.05 + 0.03*Math.sin(i*1.9);
+        const inner = R - len;
+        ctx.fillStyle = 'rgba(240, 242, 244, ' + (0.42*d).toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a-wdt)*R*1.1, cy + Math.sin(a-wdt)*R*1.1);
+        ctx.lineTo(cx + Math.cos(a)*inner, cy + Math.sin(a)*inner);
+        ctx.lineTo(cx + Math.cos(a+wdt)*R*1.1, cy + Math.sin(a+wdt)*R*1.1);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore(); ctx.filter = 'none';
+      // abbagliamento attorno alle fonti di luce (sole e lampione)
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      (SCENES[curScene].lights||[]).forEach(([x,y,r]) => {
+        const g = ctx.createRadialGradient(x,y,0,x,y,r*(0.7+0.6*d));
+        g.addColorStop(0,'rgba(255,248,225,'+(0.85*d).toFixed(3)+')');
+        g.addColorStop(0.35,'rgba(255,244,215,'+(0.40*d).toFixed(3)+')');
+        g.addColorStop(1,'rgba(255,244,215,0)');
+        ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+      });
+      ctx.restore();
+    }
+
+    // ---------- glaucoma ----------
+    if (S.glaucoma > 0){
+      const g = S.glaucoma / 100;
+      const cx = W/2, cy = H/2;
+      const maxR = Math.sqrt(cx*cx + cy*cy) + 30;
+      const innerR = maxR * (1 - g * 0.82);
+      // la periferia prima perde nitidezza e contrasto (sbiadisce), poi scompare
+      mctx.clearRect(0,0,W,H);
+      mctx.filter = 'blur(' + (3 + 9*g).toFixed(1) + 'px) saturate(' + (1-0.7*g).toFixed(2) + ') brightness(' + (1-0.25*g).toFixed(2) + ')';
+      mctx.drawImage(ctx.canvas, 0, 0);
+      mctx.filter = 'none';
+      mctx.globalCompositeOperation = 'destination-in';
+      const mk = mctx.createRadialGradient(cx, cy, innerR*0.7, cx, cy, innerR*1.15 + 40);
+      mk.addColorStop(0,'rgba(0,0,0,0)'); mk.addColorStop(1,'rgba(0,0,0,1)');
+      mctx.fillStyle = mk; mctx.fillRect(0,0,W,H);
+      mctx.globalCompositeOperation = 'source-over';
+      ctx.drawImage(mCanvas, 0, 0);
+      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, maxR);
+      const stopInner = Math.max(0.01, innerR / maxR);
+      grad.addColorStop(0, 'rgba(0,0,0,0)');
+      grad.addColorStop(stopInner, 'rgba(0,0,0,0)');
+      grad.addColorStop(Math.min(1, stopInner + 0.30), 'rgba(18,18,20,' + (0.35 + 0.30*g).toFixed(2) + ')');
+      grad.addColorStop(1, 'rgba(14,14,16,' + (0.55 + 0.37*g).toFixed(2) + ')');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      if (g > 0.25){
+        const op = Math.min(0.9, (g - 0.25) / 0.75);
+        ctx.save();
+        ctx.globalAlpha = op * 0.85;
+        ctx.filter = 'blur(14px)';
+        ctx.fillStyle = 'rgba(28,28,30,.85)';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 240, Math.PI*0.75, Math.PI*1.45, false);
+        ctx.arc(cx, cy, 190, Math.PI*1.45, Math.PI*0.75, true);
+        ctx.closePath(); ctx.fill();
+        ctx.beginPath();
+        ctx.arc(cx, cy, 240, Math.PI*0.55, Math.PI*1.25, false);
+        ctx.arc(cx, cy, 190, Math.PI*1.25, Math.PI*0.55, true);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+        ctx.filter = 'none';
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    // ---------- patologie maculari ----------
+    const m = S.macSev / 100;
+    if (S.macula !== 'none' && m > 0){
+      if (S.macula === 'dry')            drawDrusen(m);
+      else if (S.macula === 'dry_atrophic'){
+        drawAtrophicPatches(m);
+        if (m > 0.72){
+          const extra = (m - 0.72) / 0.28;
+          drawAbsoluteScotoma(m, 60 + 90*extra, 0.75*extra);
+        }
+      } else if (S.macula === 'wet')     drawWetAMD(m, src);
+    }
+
+    // ---------- distacco di retina (in cima a tutto) ----------
+    if (S.rdQuadrant !== 'none' && S.rdExtent > 0){
+      drawRetinalDetachment();
+    }
+
+    // ---------- retinopatia diabetica ----------
+    if (S.diab > 0) drawDiabetic(S.diab/100, tNow);
+
+    // ---------- visione dei colori ----------
+    if (S.cvd !== 'none' && S.cvdSev > 0){
+      mctx.clearRect(0,0,W,H); mctx.drawImage(ctx.canvas,0,0);
+      ctx.save(); ctx.globalAlpha = Math.min(1, S.cvdSev/100)*cvdFade(); ctx.filter = 'url(#cvd-' + S.cvd + ')';
+      ctx.drawImage(mCanvas,0,0); ctx.restore(); ctx.filter='none';
+      if (S.cvd==='achro'){ const a=S.cvdSev/100*cvdFade(); ctx.save(); ctx.globalCompositeOperation='screen'; ctx.fillStyle='rgba(235,235,232,'+(0.28*a).toFixed(3)+')'; ctx.fillRect(0,0,W,H);
+        const L=(SCENES[curScene].lights||[])[0]||[500,30]; const g=ctx.createRadialGradient(L[0],L[1],0,L[0],L[1],420); g.addColorStop(0,'rgba(255,255,255,'+(0.85*a).toFixed(3)+')'); g.addColorStop(1,'rgba(255,255,255,0)'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); ctx.restore(); }
+    }
+
+    // ---------- occhio secco: battito di ciglia ----------
+    if (blink > 0){ ctx.fillStyle = 'rgba(8,6,5,' + (0.92*blink).toFixed(3) + ')'; ctx.fillRect(0,0,W,H); }
+
+    // ---------- mosche volanti e lampi (sintomi del distacco) ----------
+    if (S.floaters > 0) drawFloaters(S.floaters/100, performance.now()/1000);
+
+    // ---------- vignettatura ----------
+    const vg = ctx.createRadialGradient(W/2, H/2, Math.min(W,H)*0.35, W/2, H/2, Math.max(W,H)*0.75);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,0,0,0.18)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  /* ---------- retinopatia diabetica: vista ballerina, macchie e filamenti mobili, colori spenti, emorragia ---------- */
+  const DIAB = (function(){ const r=seededRandom(4242), a=[]; for(let i=0;i<40;i++){ const ang=r()*Math.PI*2, d=Math.pow(r(),0.7)*380; a.push({x:500+Math.cos(ang)*d*1.25, y:300+Math.sin(ang)*d*0.8, r:3+r()*13, t:r(), k:r(), p:r()*6}); } return a; })();
+  const WEBS = (function(){ const r=seededRandom(777), a=[]; for(let i=0;i<7;i++){ const pts=[]; let x=180+r()*640, y=110+r()*400; for(let j=0;j<6;j++){ pts.push([x,y]); x+= (r()-0.5)*120; y+= (r()-0.3)*70; } a.push({pts, t:r(), w:1.2+r()*1.8, p:r()*6}); } return a; })();
+  function drawDiabetic(m, t){
+    const hem = (S.diabHem||0)/100;
+    const sp = Math.max(0, Math.min(1, (m - 0.45) / 0.35));
+    // lo sguardo si muove: macchie e filamenti "seguono" l'occhio con un leggero ritardo
+    const gx = Math.sin(t*0.42)*26 + Math.sin(t*0.13)*14, gy = Math.sin(t*0.31+1.2)*18;
+    if (sp > 0){
+      ctx.save(); ctx.filter = 'blur(2.5px)';
+      DIAB.forEach(p => {
+        const act = Math.max(0, Math.min(1, (sp - p.t*0.6) / 0.4)); if (act <= 0) return;
+        const x = p.x + gx*(0.7+0.6*p.k) + Math.sin(t*0.5+p.p)*6, y = p.y + gy*(0.7+0.6*p.k) + Math.cos(t*0.4+p.p)*5;
+        const r = p.r * (0.5 + 0.7*sp) * act;
+        ctx.fillStyle = p.k < 0.7 ? 'rgba(45,18,14,' + (0.6*act).toFixed(3) + ')' : 'rgba(25,20,18,' + (0.45*act).toFixed(3) + ')';
+        ctx.beginPath(); ctx.ellipse(x, y, r*1.15, r*0.85, p.k*3, 0, Math.PI*2); ctx.fill();
+      });
+      ctx.lineCap='round'; ctx.lineJoin='round';
+      WEBS.forEach(w => {
+        const act = Math.max(0, Math.min(1, (sp - w.t*0.5) / 0.5)); if (act <= 0) return;
+        ctx.strokeStyle = 'rgba(30,22,20,' + (0.5*act).toFixed(3) + ')'; ctx.lineWidth = w.w;
+        ctx.beginPath();
+        w.pts.forEach(([x0,y0],j) => { const x=x0+gx*1.3+Math.sin(t*0.6+w.p+j)*8, y=y0+gy*1.3+Math.cos(t*0.5+w.p+j)*6; j?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+        ctx.stroke();
+        // piccoli rami della "ragnatela"
+        ctx.lineWidth = w.w*0.6;
+        w.pts.slice(1,-1).forEach(([x0,y0],j) => { const x=x0+gx*1.3, y=y0+gy*1.3; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+18*Math.cos(w.p+j*2), y+14*Math.sin(w.p+j*2)); ctx.stroke(); });
+      });
+      ctx.restore(); ctx.filter = 'none';
+    }
+    if (hem > 0){
+      // emorragia nel vitreo: velo rossastro e una "tenda" scura che sale dal basso
+      ctx.save(); ctx.globalCompositeOperation = 'multiply';
+      ctx.fillStyle = 'rgba(170,80,66,' + (0.32*hem).toFixed(3) + ')'; ctx.fillRect(0,0,W,H);
+      ctx.restore();
+      ctx.save(); ctx.filter = 'blur(22px)';
+      const top = H*(1 - 0.5*hem);
+      ctx.fillStyle = 'rgba(38,10,8,' + (0.93*hem).toFixed(3) + ')';
+      ctx.beginPath(); ctx.moveTo(-40, H+40);
+      for (let x=-40; x<=W+40; x+=40){ ctx.lineTo(x, top + Math.sin(x*0.012 + t*0.35)*28 + Math.sin(x*0.031+1.7)*16 + (x/W)*-60); }
+      ctx.lineTo(W+40, H+40); ctx.closePath(); ctx.fill();
+      ctx.restore(); ctx.filter = 'none';
+    }
+  }
+
+  /* ---------- mosche volanti e lampi ---------- */
+  const FLO = (function(){ const r=seededRandom(99), a=[]; for(let i=0;i<14;i++) a.push({x:150+r()*700,y:80+r()*460,l:20+r()*60,w:1+r()*2.5,p:r()*6,k:r()}); return a; })();
+  function drawFloaters(a, t){
+    ctx.save();
+    ctx.lineCap='round';
+    FLO.forEach(f=>{
+      const x=f.x+Math.sin(t*0.35+f.p)*40, y=f.y+Math.sin(t*0.27+f.p*1.3)*30+((t*6+f.p*40)%60)-30;
+      ctx.strokeStyle='rgba(30,28,26,'+(0.22+0.3*f.k)*a+')'; ctx.lineWidth=f.w;
+      ctx.beginPath(); ctx.moveTo(x,y);
+      ctx.bezierCurveTo(x+f.l*0.3,y-12,x+f.l*0.6,y+14,x+f.l,y+(f.k-0.5)*20); ctx.stroke();
+      ctx.fillStyle='rgba(30,28,26,'+(0.25*a)+')'; ctx.beginPath(); ctx.arc(x-8,y+6,2+f.w,0,Math.PI*2); ctx.fill();
+    });
+    const ph=(t%3.4);
+    if (ph<0.22){
+      const al=(1-ph/0.22)*0.85*a;
+      ctx.filter='blur(6px)'; ctx.strokeStyle='rgba(255,255,245,'+al.toFixed(3)+')'; ctx.lineWidth=10;
+      ctx.beginPath(); ctx.arc(W/2,H/2,Math.hypot(W,H)*0.42,Math.PI*0.62,Math.PI*1.05); ctx.stroke();
+      ctx.filter='none';
+    }
+    ctx.restore();
+  }
+
+  /* ---------- DMLE secca: drusen ---------- */
+  function drawDrusen(m){
+    const cx = W/2, cy = 300;
+    const R = 120 + 150*m;
+    mctx.clearRect(0,0,W,H);
+    mctx.filter = 'blur(' + (2 + 6*m).toFixed(1) + 'px) contrast(' + (1-0.35*m).toFixed(2) + ') brightness(' + (1-0.18*m).toFixed(2) + ') saturate(' + (1-0.4*m).toFixed(2) + ')';
+    mctx.drawImage(ctx.canvas, 0, 0);
+    mctx.filter = 'none';
+    mctx.globalCompositeOperation = 'destination-in';
+    const mk = mctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+    mk.addColorStop(0,'rgba(0,0,0,1)'); mk.addColorStop(0.55,'rgba(0,0,0,.85)'); mk.addColorStop(1,'rgba(0,0,0,0)');
+    mctx.fillStyle = mk; mctx.fillRect(0,0,W,H);
+    mctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(mCanvas, 0, 0);
+    if (m > 0.45){ wave(mctx, ctx.canvas, (m-0.45)*7, cx, cy, R*0.8); ctx.drawImage(mCanvas,0,0); }
+    return;
+    const centralGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, 190 + 90*m);
+    centralGrad.addColorStop(0, 'rgba(255, 240, 190, ' + (0.22*m).toFixed(3) + ')');
+    centralGrad.addColorStop(1, 'rgba(255, 240, 190, 0)');
+    ctx.fillStyle = centralGrad;
+    ctx.fillRect(cx - 320, cy - 260, 640, 520);
+
+    for (const dr of DRUSEN){
+      const activation = Math.max(0, Math.min(1, (m - dr.alpha * 0.3) / 0.7));
+      if (activation <= 0) continue;
+      const px = cx + Math.cos(dr.ang) * dr.dist;
+      const py = cy + Math.sin(dr.ang) * dr.dist * 0.78;
+      const r  = dr.r * (0.7 + activation * 0.8);
+      const a  = (0.30 + 0.45 * m) * activation;
+      const g = ctx.createRadialGradient(px, py, 0, px, py, r);
+      g.addColorStop(0,   'rgba(252, 235, 175, ' + a.toFixed(3) + ')');
+      g.addColorStop(0.6, 'rgba(242, 222, 155, ' + (a*0.7).toFixed(3) + ')');
+      g.addColorStop(1,   'rgba(240, 220, 155, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI*2); ctx.fill();
+    }
+  }
+
+  /* ---------- DMLE secca atrofica ---------- */
+  function drawAtrophicPatches(m){
+    const cx = W/2, cy = 300;
+    const haze = ctx.createRadialGradient(cx, cy, 0, cx, cy, 280);
+    haze.addColorStop(0, 'rgba(180, 160, 130, ' + (0.15 * m).toFixed(3) + ')');
+    haze.addColorStop(1, 'rgba(180, 160, 130, 0)');
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, 0, W, H);
+
+    const ringMin = 48 * (1 - m * 0.55) + 18;
+    const ringMax = 170 + 110 * m;
+    const sizeScale = 0.7 + m * 0.9;
+
+    for (const p of PATCHES){
+      const activation = Math.max(0, Math.min(1, (m - p.thresh) / 0.18));
+      if (activation <= 0) continue;
+      const dist = ringMin + p.distNorm * (ringMax - ringMin);
+      const px = cx + Math.cos(p.ang) * dist;
+      const py = cy + Math.sin(p.ang) * dist * 0.78;
+      const baseR = 14 + 48 * m;
+      const r = baseR * p.sizeBase * sizeScale * (0.55 + 0.55 * activation);
+      const coreA = 0.97 * activation;
+      const g = ctx.createRadialGradient(px, py, 0, px, py, r * 1.35);
+      g.addColorStop(0,    'rgba(18,15,13,' + coreA.toFixed(3) + ')');
+      g.addColorStop(0.55, 'rgba(22,18,16,' + (coreA*0.85).toFixed(3) + ')');
+      g.addColorStop(0.85, 'rgba(30,25,22,' + (coreA*0.35).toFixed(3) + ')');
+      g.addColorStop(1,    'rgba(35,30,27,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      const spikes = 14;
+      for (let j = 0; j <= spikes; j++){
+        const a = (j / spikes) * Math.PI * 2;
+        const wob = 1 + Math.sin(a*3 + p.phase) * p.wob1
+                      + Math.sin(a*5 + p.phase*1.7) * p.wob2
+                      + Math.sin(a*8 + p.phase*0.6) * p.wob3;
+        const rr = r * wob;
+        const x = px + Math.cos(a) * rr;
+        const y = py + Math.sin(a) * rr;
+        if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath(); ctx.fill();
+    }
+  }
+
+  /* ============================================================
+     DMLE UMIDA — progressione a 3 stadi
+     ============================================================ */
+  function getWetStages(m){
+    const meta = Math.max(0, Math.min(1, (m - 0.05) / 0.30));
+    const rel  = Math.max(0, Math.min(1, (m - 0.25) / 0.35));
+    const abs  = Math.max(0, Math.min(1, (m - 0.50) / 0.45));
+    return {
+      meta: meta * (1 - abs * 0.55),
+      rel:  rel  * (1 - abs * 0.75),
+      abs:  abs
+    };
+  }
+
+  function drawWetAMD(m, src){
+    const cx = W/2, cy = 300;
+    const st = getWetStages(m);
+
+    if (st.meta > 0.02){
+      const radius = 110 + 240 * m;
+      applyWetDistortion(cx, cy, radius, st.meta * 1.5, src);
+    }
+    if (st.rel > 0.02)  drawRelativeScotoma(cx, cy, m, st.rel);
+    if (st.abs > 0.02)  drawAbsoluteScotoma(m, 32 + 145 * m, st.abs);
+  }
+
+  function applyWetDistortion(cx, cy, radius, amount, src){
+    wave(dctx, src, Math.min(1.6, amount) * 11, cx, cy, radius);
+
+    dctx.globalCompositeOperation = 'destination-in';
+    const mask = dctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+    mask.addColorStop(0,    'rgba(0,0,0,1)');
+    mask.addColorStop(0.50, 'rgba(0,0,0,0.95)');
+    mask.addColorStop(0.82, 'rgba(0,0,0,0.45)');
+    mask.addColorStop(1,    'rgba(0,0,0,0)');
+    dctx.fillStyle = mask;
+    dctx.fillRect(0, 0, W, H);
+    dctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(dCanvas, 0, 0);
+  }
+
+  function drawRelativeScotoma(cx, cy, m, strength){
+    const baseR = 45 + 145 * m;
+    ctx.save();
+    ctx.filter = 'blur(20px)';
+    const blobs = [
+      { a: 0.0, rMul: 1.00, dx: 0,    dy: 0    },
+      { a: 1.1, rMul: 0.82, dx: 0.18, dy: 0.10 },
+      { a: 2.4, rMul: 0.90, dx: -0.15,dy: 0.14 },
+      { a: 3.8, rMul: 0.75, dx: 0.10, dy: -0.20 },
+      { a: 5.2, rMul: 0.86, dx: -0.20,dy: -0.10 }
+    ];
+    for (const b of blobs){
+      const px = cx + b.dx * baseR;
+      const py = cy + b.dy * baseR * 0.85;
+      const r = baseR * b.rMul;
+      const alpha = 0.42 * strength;
+      const g = ctx.createRadialGradient(px, py, 0, px, py, r);
+      g.addColorStop(0,    'rgba(155, 145, 135, ' + alpha.toFixed(3) + ')');
+      g.addColorStop(0.55, 'rgba(160, 150, 140, ' + (alpha*0.75).toFixed(3) + ')');
+      g.addColorStop(1,    'rgba(165, 155, 145, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'lighter';
+    for (const b of blobs){
+      const px = cx + b.dx * baseR;
+      const py = cy + b.dy * baseR * 0.85;
+      const r = baseR * b.rMul * 0.7;
+      const alpha = 0.10 * strength;
+      const g = ctx.createRadialGradient(px, py, 0, px, py, r);
+      g.addColorStop(0, 'rgba(220, 210, 195, ' + alpha.toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(220, 210, 195, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+    ctx.filter = 'none';
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function drawAbsoluteScotoma(m, radius, strength){
+    const cx = W/2, cy = 300;
+    ctx.save();
+    // nucleo scuro uniforme sotto i lobi irregolari: niente "buchi" che lasciano vedere la scena
+    const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius*0.95);
+    core.addColorStop(0, 'rgba(14,11,9,' + (0.97*strength).toFixed(3) + ')');
+    core.addColorStop(0.7, 'rgba(14,11,9,' + (0.9*strength).toFixed(3) + ')');
+    core.addColorStop(1, 'rgba(14,11,9,0)');
+    ctx.fillStyle = core; ctx.beginPath(); ctx.arc(cx, cy, radius*0.95, 0, Math.PI*2); ctx.fill();
+    ctx.filter = 'blur(5px)';
+    const lobes = [
+      { a: 0.3, mul: 1.00, dx: 0,    dy: 0,    w1: 0.20, w2: 0.12, w3: 0.07 },
+      { a: 1.6, mul: 0.78, dx: 0.30, dy: 0.20, w1: 0.24, w2: 0.15, w3: 0.09 },
+      { a: 2.9, mul: 0.85, dx: -0.25,dy: 0.10, w1: 0.22, w2: 0.13, w3: 0.08 },
+      { a: 4.4, mul: 0.72, dx: 0.10, dy: -0.30, w1: 0.26, w2: 0.16, w3: 0.10 },
+      { a: 5.7, mul: 0.88, dx: -0.20,dy: -0.15, w1: 0.21, w2: 0.12, w3: 0.07 },
+      { a: 0.9, mul: 0.60, dx: 0.35, dy: -0.05, w1: 0.28, w2: 0.17, w3: 0.11 },
+      { a: 3.5, mul: 0.55, dx: -0.35,dy: 0.25, w1: 0.25, w2: 0.14, w3: 0.09 }
+    ];
+    for (const L of lobes){
+      const px = cx + L.dx * radius;
+      const py = cy + L.dy * radius * 0.85;
+      const r  = radius * L.mul;
+      const alpha = Math.min(1, 0.92 + 0.08 * Math.sin(L.a * 2.3)) * strength;
+      ctx.fillStyle = 'rgba(14, 11, 9, ' + alpha.toFixed(3) + ')';
+      ctx.beginPath();
+      const spikes = 22;
+      for (let j = 0; j <= spikes; j++){
+        const a = (j / spikes) * Math.PI * 2;
+        const wob = 1 + Math.sin(a*2.3 + L.a) * L.w1
+                      + Math.sin(a*4.1 + L.a*1.5) * L.w2
+                      + Math.sin(a*7.7 + L.a*0.7) * L.w3;
+        const rr = r * wob;
+        const x = px + Math.cos(a) * rr;
+        const y = py + Math.sin(a) * rr * 0.9;
+        if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.filter = 'blur(14px)';
+    for (const L of lobes){
+      const px = cx + L.dx * radius * 0.9;
+      const py = cy + L.dy * radius * 0.9 * 0.85;
+      const r  = radius * L.mul * 1.18;
+      const alpha = 0.20 * strength;
+      const g = ctx.createRadialGradient(px, py, r*0.55, px, py, r);
+      g.addColorStop(0, 'rgba(60, 55, 50, 0)');
+      g.addColorStop(0.6, 'rgba(60, 55, 50, ' + (alpha*0.6).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(60, 55, 50, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+    ctx.filter = 'none';
+  }
+
+  /* ============================================================
+     DISTACCO DI RETINA
+     ============================================================
+     - Difetto campimetrico nel quadrante OPPOSTO alla retina distaccata
+     - Macula on: visione centrale conservata (urgenza)
+     - Macula off: coinvolgimento maculare, visione centrale persa
+     ============================================================ */
+  function drawRetinalDetachment(){
+    const q = S.rdQuadrant;
+    if (q === 'none') return;
+    const ext = S.rdExtent / 100;
+    if (ext <= 0.005) return;
+    const maculaOff = S.rdMacula === 'off';
+
+    // 1) Cortina scura — bordo definito ma con leggera irregolarità
+    ctx.save();
+    ctx.filter = 'blur(6px)';
+    const path = buildCurtainPath(q, ext, maculaOff);
+    // gradiente esterno scuro, bordo interno leggermente più chiaro
+    ctx.fillStyle = 'rgba(22, 18, 15, 0.93)';
+    ctx.fill(path);
+    ctx.restore();
+    ctx.filter = 'none';
+
+    // 2) Macula off — perdita della visione centrale
+    if (maculaOff && ext > 0.10){
+      const cx = W/2, cy = 300;
+      const r = 70 + 70 * ext;
+      ctx.save();
+      ctx.filter = 'blur(20px)';
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      g.addColorStop(0,   'rgba(20, 16, 14, 0.90)');
+      g.addColorStop(0.5, 'rgba(26, 21, 18, 0.65)');
+      g.addColorStop(1,   'rgba(30, 24, 20, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.fill();
+      ctx.restore();
+      ctx.filter = 'none';
+    }
+  }
+
+  function buildCurtainPath(quadrant, ext, maculaOff){
+    const p = new Path2D();
+    const pad = 60;
+    const reach = maculaOff ? 0.95 : 0.80;
+    const steps = 48;
+
+    if (quadrant === 'superior'){
+      const yB = 25 + ext * (H * reach);
+      p.moveTo(-pad, -pad);
+      p.lineTo(W + pad, -pad);
+      p.lineTo(W + pad, yB);
+      for (let i = steps; i >= 0; i--){
+        const t = i / steps;
+        const x = t * (W + 2*pad) - pad;
+        const curve = Math.sin(t * Math.PI) * 55 * (0.35 + 0.65*(1-ext));
+        const wob   = Math.sin(t * Math.PI * 5.7) * 14;
+        p.lineTo(x, yB + curve + wob);
+      }
+      p.closePath();
+
+    } else if (quadrant === 'inferior'){
+      const yB = H - 25 - ext * (H * reach);
+      p.moveTo(-pad, H + pad);
+      p.lineTo(W + pad, H + pad);
+      p.lineTo(W + pad, yB);
+      for (let i = steps; i >= 0; i--){
+        const t = i / steps;
+        const x = t * (W + 2*pad) - pad;
+        const curve = Math.sin(t * Math.PI) * 55 * (0.35 + 0.65*(1-ext));
+        const wob   = Math.sin(t * Math.PI * 5.7) * 14;
+        p.lineTo(x, yB - curve - wob);
+      }
+      p.closePath();
+
+    } else if (quadrant === 'nasal'){
+      // assume OD: campo nasale = lato sinistro dell'immagine
+      const xB = 25 + ext * (W * reach);
+      p.moveTo(-pad, -pad);
+      p.lineTo(-pad, H + pad);
+      p.lineTo(xB, H + pad);
+      for (let i = steps; i >= 0; i--){
+        const t = i / steps;
+        const y = t * (H + 2*pad) - pad;
+        const curve = Math.sin(t * Math.PI) * 45 * (0.35 + 0.65*(1-ext));
+        const wob   = Math.sin(t * Math.PI * 5.7) * 12;
+        p.lineTo(xB + curve + wob, y);
+      }
+      p.closePath();
+
+    } else if (quadrant === 'temporal'){
+      // assume OD: campo temporale = lato destro dell'immagine
+      const xB = W - 25 - ext * (W * reach);
+      p.moveTo(W + pad, -pad);
+      p.lineTo(W + pad, H + pad);
+      p.lineTo(xB, H + pad);
+      for (let i = steps; i >= 0; i--){
+        const t = i / steps;
+        const y = t * (H + 2*pad) - pad;
+        const curve = Math.sin(t * Math.PI) * 45 * (0.35 + 0.65*(1-ext));
+        const wob   = Math.sin(t * Math.PI * 5.7) * 12;
+        p.lineTo(xB - curve - wob, y);
+      }
+      p.closePath();
+
+    } else if (quadrant === 'total'){
+      if (maculaOff){
+        // buio quasi totale
+        p.rect(-pad, -pad, W + 2*pad, H + 2*pad);
+      } else {
+        // isola centrale residua (visione a "cannocchiale")
+        const innerR = 60 * (1 - ext * 0.9);
+        if (innerR < 6){
+          p.rect(-pad, -pad, W + 2*pad, H + 2*pad);
+        } else {
+          p.rect(-pad, -pad, W + 2*pad, H + 2*pad);
+          p.moveTo(W/2 + innerR, 300);
+          p.arc(W/2, 300, innerR, 0, Math.PI * 2, true);
+        }
+      }
+    }
+    return p;
+  }
+
+  /* ============================================================
+     RENDER SCHEDULER
+     ============================================================ */
+  let pending = false;
+  function schedule(){
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => { pending = false; render(); });
+  }
+
+  /* ============================================================
+     RIEPILOGO
+     ============================================================ */
+  function updateSummary(){
+    const p = []; const R = v => Math.round(v);
+    if (S.myopia > 0)      p.push('miopia ' + S.myopia.toFixed(2) + ' D');
+    if (S.hyperopia > 0)   p.push('ipermetropia ' + S.hyperopia.toFixed(2) + ' D');
+    if (S.astig > 0)       p.push('astigmatismo ' + S.astig.toFixed(2) + ' D');
+    if (S.coma > 0)        p.push('coma ' + R(S.coma) + '%');
+    if (S.spherical > 0)   p.push('aberrazione sferica ' + R(S.spherical) + '%');
+    if (S.metamorph > 0)   p.push('metamorfopsia globale ' + R(S.metamorph) + '%');
+    if (S.cataract !== 'none' && S.catDens > 0)
+      p.push('cataratta ' + (S.cataract === 'nuclear' ? 'nucleare' : 'corticale') + ' ' + R(S.catDens) + '%');
+    if (S.glaucoma > 0)    p.push('glaucoma ' + R(S.glaucoma) + '%');
+    if (S.macula !== 'none' && S.macSev > 0){
+      const m = S.macSev / 100;
+      if (S.macula === 'wet'){
+        const st = getWetStages(m);
+        const ph = [];
+        if (st.meta > 0.05) ph.push('metamorfopsia');
+        if (st.rel  > 0.05) ph.push('scotoma relativo');
+        if (st.abs  > 0.05) ph.push('scotoma assoluto');
+        p.push('DMLE umida ' + S.macSev + '% (' + ph.join(' + ') + ')');
+      } else {
+        const lbl = { dry:'secca (drusen)', dry_atrophic:'secca atrofica' }[S.macula];
+        p.push('maculopatia ' + lbl + ' ' + R(S.macSev) + '%');
+      }
+    }
+    if (S.rdQuadrant !== 'none' && S.rdExtent > 0){
+      const qLabel = {
+        superior:'superiore', inferior:'inferiore',
+        nasal:'nasale', temporal:'temporale', total:'totale'
+      }[S.rdQuadrant];
+      const state = S.rdMacula === 'off' ? 'macula off' : 'macula on';
+      p.push('distacco ' + qLabel + ' ' + R(S.rdExtent) + '% ' + state);
+    }
+    if (S.dry > 0)     p.push('occhio secco ' + R(S.dry) + '%');
+    if (S.diab > 0)    p.push('retinopatia ' + R(S.diab) + '%');
+    if (S.floaters > 0) p.push('mosche volanti ' + R(S.floaters) + '%');
+    if (S.cvd !== 'none' && S.cvdSev > 0) p.push({deutan:'deutan',protan:'protan',tritan:'tritan',achro:'acromatopsia'}[S.cvd] + ' ' + R(S.cvdSev) + '%');
+    summaryEl.innerHTML = p.length ? 'Parametri: <b>' + p.join(' · ') + '</b>' : '';
+  }
+
+  /* ============================================================
+     FORMATTAZIONE
+     ============================================================ */
+  function fmt(key, v){
+    if (key === 'myopia' || key === 'hyperopia' || key === 'astig')
+      return Number(v).toFixed(2) + ' D';
+    if (key === 'cataract') return {none:'Assente', cortical:'Corticale', nuclear:'Nucleare'}[v];
+    if (key === 'macula')   return {
+      none:'Assente', dry:'Secca (drusen)', dry_atrophic:'Secca atrofica', wet:'Umida'
+    }[v];
+    if (key === 'rdQuadrant') return {
+      none:'Assente', superior:'Superiore', inferior:'Inferiore',
+      nasal:'Nasale', temporal:'Temporale', total:'Totale'
+    }[v];
+    if (key === 'rdMacula') return v === 'on' ? 'Macula on' : 'Macula off';
+    return Math.round(v) + '%';
+  }
+
+  /* ============================================================
+     BINDING
+     ============================================================ */
+  const inputsByKey = {};
+  document.querySelectorAll('[data-param]').forEach(inp => {
+    const key = inp.dataset.param;
+    inputsByKey[key] = inp;
+    const out = $(key + 'Val');
+    function sync(){
+      let v;
+      if (inp.tagName === 'SELECT') v = inp.value;
+      else                          v = parseFloat(inp.value);
+      S[key] = v;
+      if (out) out.textContent = fmt(key, v);
+      updateSummary();
+      schedule();
+    }
+    inp.addEventListener('input', sync);
+    inp.addEventListener('change', sync);
+    inp.value = DEFAULTS[key];
+    if (out) out.textContent = fmt(key, DEFAULTS[key]);
+  });
+
+  function setParam(key, value){
+    const inp = inputsByKey[key];
+    if (!inp){ S[key] = value; return; }
+    inp.value = value;
+    S[key] = value;
+    const out = $(key + 'Val');
+    if (out) out.textContent = fmt(key, value);
+  }
+
+  function applyAll(){
+    Object.keys(DEFAULTS).forEach(k => setParam(k, DEFAULTS[k]));
+    Object.assign(S, DEFAULTS);
+    updateSummary();
+    schedule();
+  }
+
+  /* ============================================================
+     PRESET
+     ============================================================ */
+  const INFO = {
+    reset:['Vista normale','Immagine nitida, colori pieni e campo visivo completo, al centro come ai lati.'],
+    miopia:['Miopia','Da lontano tutto appare sfocato, mentre da vicino si vede bene. Si corregge con occhiali, lenti a contatto o laser.'],
+    nucleare:['Cataratta nucleare','Il centro del cristallino si opacizza e ingiallisce: tutto appare velato, spento e giallastro, e i colori perdono brillantezza. Si risolve con l’intervento di cataratta.'],
+    corticale:['Cataratta corticale','Opacità a raggi nella parte esterna del cristallino: la luce si diffonde e crea aloni e abbagliamento, soprattutto con il sole o di notte con i fari delle auto.'],
+    glaucoma:['Glaucoma','Il nervo ottico si danneggia lentamente: si perde prima la visione ai lati, spesso senza accorgersene, mentre il centro resta nitido fino alle fasi avanzate. Il danno non si recupera: per questo i controlli periodici sono fondamentali.'],
+    wet_early:['Maculopatia umida · fase 1','Le linee dritte appaiono ondulate e storte (metamorfopsia). È il primo campanello d’allarme: va fatta subito una visita.'],
+    wet_mid:['Maculopatia umida · fase 2','Al centro compare una zona offuscata (scotoma relativo): leggere e riconoscere i volti diventa difficile.'],
+    wet_late:['Maculopatia umida · fase 3','Una macchia scura (scotoma assoluto) copre proprio ciò che si guarda; la visione ai lati resta. Le cure tempestive possono rallentarla.'],
+    dmle:['Maculopatia secca','La zona centrale diventa più sfocata e spenta, e per leggere serve più luce. Di solito peggiora lentamente, nel corso degli anni.'],
+    atrof:['Atrofia geografica','Forma avanzata della maculopatia secca: nella zona centrale compaiono aree in cui non si vede più.'],
+    rd_on:['Distacco di retina · centro salvo','Una “tenda” scura invade il campo visivo, spesso dopo lampi di luce e “mosche volanti”, ma il centro si vede ancora. È un’urgenza: serve un intervento il prima possibile.'],
+    rd_off:['Distacco di retina · centro coinvolto','La tenda copre anche il centro (macula) e la visione centrale si perde. Anche in questo caso l’intervento è urgente.']
+  };
+  function mostraInfo(k){
+    const it = INFO[k]; if (!it) return;
+    $('infoT').textContent = it[0];
+    $('infoX').textContent = it[1] + (k==='reset' ? '' : ' — Simulazione indicativa: ogni persona può percepire in modo diverso.');
+    document.querySelectorAll('[data-preset]').forEach(b => b.classList.toggle('on', b.dataset.preset===k));
+  }
+  window.__mostraInfo = mostraInfo;
+  const PRESETS = {
+    reset:     {},
+    miopia:    { myopia:6, astig:1 },
+    nucleare:  { cataract:'nuclear', catDens:75 },
+    corticale: { cataract:'cortical', catDens:75, spherical:10 },
+    glaucoma:  { glaucoma:72 },
+    wet_early: { macula:'wet', macSev:25 },
+    wet_mid:   { macula:'wet', macSev:48 },
+    wet_late:  { macula:'wet', macSev:82 },
+    dmle:      { macula:'dry', macSev:55 },
+    atrof:     { macula:'dry_atrophic', macSev:70 },
+    rd_on:     { rdQuadrant:'superior', rdExtent:55, rdMacula:'on' },
+    rd_off:    { rdQuadrant:'superior', rdExtent:78, rdMacula:'off' }
+  };
+
+  document.querySelectorAll('[data-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      applyAll();
+      const cfg = PRESETS[btn.dataset.preset] || {};
+      Object.keys(cfg).forEach(k => setParam(k, cfg[k]));
+      mostraInfo(btn.dataset.preset);
+      updateSummary();
+      schedule();
+    });
+  });
+
+
+  // regolazioni manuali: l'evidenziazione del caso preimpostato si toglie
+  document.querySelectorAll('[data-param]').forEach(inp => inp.addEventListener('input', () => {
+    document.querySelectorAll('[data-preset]').forEach(b => b.classList.remove('on'));
+    $('infoT').textContent = 'Regolazione personalizzata'; $('infoX').textContent = 'Combinazione impostata a mano con le regolazioni avanzate.';
+  }));
+
+  /* ============================================================
+     CONFRONTO ON/OFF
+     ============================================================ */
+  const cmpBtn = $('cmpBtn');
+  cmpBtn.addEventListener('click', () => {
+    compare = !compare;
+    cmpBtn.textContent = compare ? 'Confronto: sì' : 'Confronto: no';
+    cmpBtn.classList.toggle('primary', compare);
+    $('tagL').style.display = compare ? '' : 'none';
+    divider.style.display   = compare ? '' : 'none';
+    split = compare ? 0.5 : 0;
+    updateDivider();
+    schedule();
+  });
+
+  /* ============================================================
+     SPLIT
+     ============================================================ */
+  function updateDivider(){ divider.style.left = (split * 100) + '%'; }
+
+  let dragging = false;
+  function pointerX(e){
+    const r = wrap.getBoundingClientRect();
+    return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+  }
+  wrap.addEventListener('pointerdown', e => {
+    if (!compare) return;
+    dragging = true;
+    try { wrap.setPointerCapture(e.pointerId); } catch(_){}
+    split = pointerX(e); updateDivider(); schedule();
+  });
+  wrap.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    split = pointerX(e); updateDivider(); schedule();
+  });
+  wrap.addEventListener('pointerup',     () => { dragging = false; });
+  wrap.addEventListener('pointercancel', () => { dragging = false; });
+
+  /* ============================================================
+     AVVIO
+     ============================================================ */
+  /* ============================================================
+     EVOLUZIONE AUTOMATICA
+     ============================================================ */
+  const N0 = {};
+  const EVOL = {
+    normale:{name:'Vista normale', scene:null, stages:[
+      {t:'Vista normale', x:'Immagine nitida, colori pieni e campo visivo completo, al centro come ai lati.', p:N0}]},
+    cataratta:{name:'Cataratta nucleare', scene:'notte', stages:[
+      {t:'Vista normale', x:'Di notte i lampioni e i fari sono luci nette, senza aloni.', p:N0},
+      {t:'Iniziale', x:'Un leggero velo: i colori sono un po’ più spenti e attorno alle luci compaiono i primi aloni.', p:{cataract:'nuclear',catDens:25,spherical:15}},
+      {t:'Moderata', x:'Tutto appare giallastro e meno contrastato; i fari abbagliano e guidare di notte diventa faticoso.', p:{cataract:'nuclear',catDens:58,spherical:35}},
+      {t:'Avanzata', x:'La vista è molto offuscata, come attraverso un vetro sporco: anche riconoscere i volti diventa difficile.', p:{cataract:'nuclear',catDens:92,spherical:55}},
+      {t:'Dopo l’intervento', x:'Il cristallino opaco viene sostituito con una lentina artificiale: la vista torna limpida e i colori brillanti.', p:N0}]},
+    glaucoma:{name:'Glaucoma', scene:'golfo', stages:[
+      {t:'Vista normale', x:'Il campo visivo è completo: si vedono bene sia il centro sia i lati.', p:N0},
+      {t:'Iniziale', x:'Si perdono piccole zone ai lati, ma il cervello “riempie” i vuoti: di solito il paziente non se ne accorge.', p:{glaucoma:30}},
+      {t:'Moderato', x:'Il campo visivo si restringe: si urtano oggetti ai lati e si vedono male gradini e marciapiedi.', p:{glaucoma:58}},
+      {t:'Avanzato', x:'Resta solo una piccola zona centrale: visione “a tunnel”. Il danno non si recupera: per questo la diagnosi precoce è fondamentale.', p:{glaucoma:86}}]},
+    secca:{name:'Maculopatia secca', scene:'lettura', stages:[
+      {t:'Vista normale', x:'Il testo è nitido in ogni sua parte, anche le righe più piccole.', p:N0},
+      {t:'Iniziale', x:'Per leggere serve più luce; le lettere al centro sono un po’ meno nitide.', p:{macula:'dry',macSev:32}},
+      {t:'Intermedia', x:'La zona centrale è sfocata e spenta; alcune parole sembrano storte.', p:{macula:'dry',macSev:72}},
+      {t:'Atrofia geografica', x:'Al centro compaiono zone in cui non si vede: si legge a fatica, mentre la visione ai lati resta.', p:{macula:'dry_atrophic',macSev:80}}]},
+    umida:{name:'Maculopatia umida', scene:'amsler', stages:[
+      {t:'Vista normale', x:'Sulla griglia di Amsler le linee sono dritte e tutti i quadretti sono uguali.', p:N0},
+      {t:'Fase 1', x:'Le linee al centro si piegano e ondeggiano (metamorfopsia): è il primo campanello d’allarme, serve una visita subito.', p:{macula:'wet',macSev:26}},
+      {t:'Fase 2', x:'Al centro compare una zona offuscata (scotoma relativo): leggere e riconoscere i volti diventa difficile.', p:{macula:'wet',macSev:50}},
+      {t:'Fase 3', x:'Una macchia scura copre proprio ciò che si guarda (scotoma assoluto). Le cure tempestive possono fermarne l’evoluzione.', p:{macula:'wet',macSev:84}}]},
+    distacco:{name:'Distacco di retina', scene:'golfo', stages:[
+      {t:'Vista normale', x:'Il campo visivo è pulito e completo.', p:N0},
+      {t:'Sintomi iniziali', x:'Lampi di luce e tante “mosche volanti” improvvise: sono il segnale d’allarme, va fatta subito una visita.', p:{floaters:85}},
+      {t:'Centro salvo', x:'Una “tenda” scura scende sul campo visivo, ma il centro si vede ancora: l’intervento è urgente.', p:{floaters:55,rdQuadrant:'superior',rdExtent:52,rdMacula:'on'}},
+      {t:'Centro coinvolto', x:'La tenda copre anche il centro (macula) e la visione centrale si perde. Anche ora l’intervento è urgente.', p:{floaters:45,rdQuadrant:'superior',rdExtent:82,rdMacula:'off'}}]},
+    ipermetropia:{name:'Ipermetropia', scene:'lettura', stages:[
+      {t:'Vista normale', x:'Il testo è nitido, anche da vicino.', p:N0},
+      {t:'Lieve', x:'Da vicino bisogna fare uno sforzo per mettere a fuoco: dopo un po’ di lettura arrivano stanchezza e mal di testa.', p:{hyperopia:1.25}},
+      {t:'Media', x:'Leggere da vicino diventa difficile; spesso anche da lontano la vista non è perfettamente nitida.', p:{hyperopia:3}},
+      {t:'Forte', x:'Da vicino il testo è molto sfocato: senza correzione la lettura è quasi impossibile.', p:{hyperopia:5.5}},
+      {t:'Con gli occhiali', x:'Con occhiali o lenti a contatto adatte la lettura torna nitida e senza fatica.', p:N0}]},
+    astigmatismo:{name:'Astigmatismo', scene:'amsler', stages:[
+      {t:'Vista normale', x:'Tutte le linee della griglia sono nitide, in ogni direzione.', p:N0},
+      {t:'Lieve', x:'Le linee in una direzione sono nitide, quelle nell’altra un po’ sdoppiate e sfumate.', p:{astig:1}},
+      {t:'Medio', x:'L’immagine appare “strisciata” in una direzione: lettere e contorni si sdoppiano.', p:{astig:2.75}},
+      {t:'Forte', x:'Tutto è sfocato e allungato in una direzione, da vicino come da lontano.', p:{astig:5}},
+      {t:'Con la correzione', x:'Con lenti apposite (cilindriche) o con il laser le linee tornano nitide in tutte le direzioni.', p:N0}]},
+    presbiopia:{name:'Presbiopia', scene:'lettura', stages:[
+      {t:'Prima dei 40 anni', x:'Il cristallino è elastico e mette a fuoco senza fatica anche da vicino.', p:N0},
+      {t:'Intorno ai 45 anni', x:'Per leggere bisogna allontanare il giornale e serve più luce: le lettere piccole si confondono.', p:{hyperopia:1.25}},
+      {t:'Intorno ai 55 anni', x:'Senza occhiali da lettura il testo da vicino è sfocato; da lontano invece si vede ancora bene.', p:{hyperopia:2.75}},
+      {t:'Dopo i 60 anni', x:'Il cristallino non riesce più a mettere a fuoco da vicino: leggere senza occhiali è molto difficile.', p:{hyperopia:4.25}},
+      {t:'Con gli occhiali da lettura', x:'Occhiali da lettura o lenti multifocali restituiscono una lettura comoda e nitida.', p:N0}]},
+    cheratocono:{name:'Cheratocono', scene:'ottotipo', stages:[
+      {t:'Vista normale', x:'La cornea è regolare: le lettere sono nette.', p:N0},
+      {t:'Iniziale', x:'La cornea comincia ad assottigliarsi e a sporgere a cono: le lettere si sdoppiano leggermente.', p:{astig:1.5,coma:30}},
+      {t:'Moderato', x:'Immagini doppie o multiple, luci con “code”: gli occhiali non bastano più a correggere bene.', p:{astig:3,coma:60,myopia:1.5,metamorph:18}},
+      {t:'Avanzato', x:'La vista è molto distorta e sfocata. Lenti a contatto speciali, il cross-linking o il trapianto di cornea possono aiutare.', p:{astig:5,coma:90,myopia:3.5,metamorph:40}},
+      {t:'Con lenti a contatto rigide', x:'Le lenti rigide creano una superficie regolare davanti alla cornea: la vista migliora molto.', p:N0}]},
+    occhiosecco:{name:'Occhio secco', scene:'lettura', stages:[
+      {t:'Vista normale', x:'Il film lacrimale è stabile: la vista resta nitida tra un battito di ciglia e l’altro.', p:N0},
+      {t:'Lieve', x:'Dopo qualche secondo senza sbattere le palpebre la vista si annebbia; con un battito di ciglia torna nitida.', p:{dry:45}},
+      {t:'Moderato', x:'La vista va e viene, gli occhi bruciano e sono stanchi, soprattutto al computer o leggendo a lungo.', p:{dry:100}},
+      {t:'Con le lacrime artificiali', x:'Lacrime artificiali e cure mirate stabilizzano il film lacrimale: la vista torna stabile.', p:N0}]},
+    corticale:{name:'Cataratta corticale', scene:'golfo', stages:[
+      {t:'Vista normale', x:'Il sole e i riflessi sul mare non danno fastidio.', p:N0},
+      {t:'Iniziale', x:'Opacità a raggi nella parte esterna del cristallino: con il sole compaiono i primi aloni.', p:{cataract:'cortical',catDens:30,spherical:5}},
+      {t:'Moderata', x:'La luce si diffonde dentro l’occhio: abbagliamento forte, soprattutto controluce o di notte con i fari.', p:{cataract:'cortical',catDens:62,spherical:12}},
+      {t:'Avanzata', x:'Le opacità raggiungono il centro: tutto è velato e l’abbagliamento è molto fastidioso.', p:{cataract:'cortical',catDens:95,spherical:20}},
+      {t:'Dopo l’intervento', x:'Con l’intervento il cristallino opaco viene sostituito da una lentina artificiale: niente più aloni.', p:N0}]},
+    diabetica:{name:'Retinopatia diabetica', scene:'golfo', stages:[
+      {t:'Vista normale', x:'La retina è sana: l’immagine è pulita, nitida e stabile.', p:N0},
+      {t:'Iniziale', x:'All’inizio spesso non dà sintomi: si scopre solo con l’esame del fondo dell’occhio. Per questo chi ha il diabete deve fare controlli regolari.', p:{diab:14}},
+      {t:'Vista “ballerina”', x:'Le immagini si annebbiano e cambiano nitidezza da un momento all’altro, anche in base agli sbalzi della glicemia.', p:{diab:42}},
+      {t:'Macchie e filamenti', x:'Compaiono macchie scure, puntini e filamenti a ragnatela che si muovono con lo sguardo: sono piccoli sanguinamenti. Le linee dritte sembrano ondulate e le luci fanno aloni.', p:{diab:68,metamorph:12,spherical:30}},
+      {t:'Colori spenti, poca luce', x:'I colori diventano sbiaditi e grigiastri, il contrasto cala e con poca luce o di sera si fa molta più fatica a vedere.', p:{diab:88,metamorph:15,spherical:40}},
+      {t:'Segnale di allarme', x:'Un calo improvviso della vista o un’ombra scura fissa (una “tenda”) può indicare un’emorragia importante o un distacco di retina: serve una visita oculistica urgente.', p:{diab:100,diabHem:100,metamorph:15,spherical:40}},
+      {t:'Con controlli e cure', x:'Tenere sotto controllo glicemia e pressione e fare visite regolari è fondamentale: laser, iniezioni o intervento possono fermare il peggioramento e proteggere la vista.', p:{diab:12}}]},
+    daltonismo:{name:'Discromatopsia (daltonismo)', scene:'mercato', stages:[
+      {t:'Visione normale', x:'Ogni colore è vivo e distinto. Il difetto può essere congenito (più frequente negli uomini) o comparire nel tempo per malattie della retina o del nervo ottico, farmaci o età.', p:N0},
+      {t:'Protanomalia', x:'Ridotta sensibilità al rosso: rosso, arancione, giallo e verde sembrano meno vivaci e spostati verso il verde. I pomodori perdono il loro rosso acceso.', p:{cvd:'protan',cvdSev:55}},
+      {t:'Deuteranomalia', x:'Ridotta sensibilità al verde: è la forma più comune in assoluto. Le sfumature tra verde, giallo e rosso si confondono.', p:{cvd:'deutan',cvdSev:60}},
+      {t:'Protanopia', x:'Mancano i coni del rosso: il rosso appare scuro, grigio o marrone. Pomodori, ciliegie e mele verdi diventano quasi dello stesso colore.', p:{cvd:'protan',cvdSev:100}},
+      {t:'Deuteranopia', x:'Mancano i coni del verde: rosso, verde, arancione e marrone diventano quasi uguali, tutti giallo-oliva.', p:{cvd:'deutan',cvdSev:100}},
+      {t:'Tritanomalia', x:'Ridotta sensibilità al blu, molto rara: si confondono il blu con il verde e il giallo con il viola o il rosa.', p:{cvd:'tritan',cvdSev:60}},
+      {t:'Tritanopia', x:'Mancano i coni del blu, forma rara: i mirtilli diventano verde-azzurri, i limoni rosa chiaro e il rosso resta acceso.', p:{cvd:'tritan',cvdSev:100}},
+      {t:'Acromatopsia', x:'Forma rarissima e grave: i coni non funzionano e si vede solo in bianco e nero. La luce dà molto fastidio e la vista è meno nitida.', p:{cvd:'achro',cvdSev:100}},
+      {t:'Il test dei colori', scene:'colori', x:'Con le tavole dei colori l’oculista scopre il difetto: chi vede bene legge il 74, chi ha un’alterazione rosso-verde non lo vede.', p:{cvd:'deutan',cvdSev:100}}]},
+    miopia:{name:'Miopia', scene:'ottotipo', stages:[
+      {t:'Vista normale', x:'Le lettere sono nitide fino alle righe più piccole.', p:N0},
+      {t:'Lieve', x:'Da lontano le lettere più piccole iniziano a confondersi; da vicino si vede bene.', p:{myopia:1.25}},
+      {t:'Media', x:'Senza occhiali si leggono solo le righe più grandi; i contorni sono sfumati.', p:{myopia:3.5,astig:0.5}},
+      {t:'Forte', x:'Da lontano tutto è molto sfocato: si riconoscono solo forme e colori.', p:{myopia:7,astig:1}},
+      {t:'Con gli occhiali', x:'Con la correzione giusta (occhiali, lenti a contatto o laser) la vista torna nitida.', p:N0}]}
+  };
+  const SHOW_ORDER=['miopia','ipermetropia','astigmatismo','presbiopia','cheratocono','occhiosecco','cataratta','corticale','secca','umida','diabetica','distacco','glaucoma','daltonismo'];
+  const T_MOVE=3200, T_HOLD=3800;
+  let cond=null, stage=0, playing=false, show=false, from={}, to={}, tStart=0, phase='idle';
+  const NUMK=Object.keys(DEFAULTS).filter(k=>typeof DEFAULTS[k]==='number');
+  const STRK=Object.keys(DEFAULTS).filter(k=>typeof DEFAULTS[k]!=='number');
+  const ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+
+  function setScene(k){
+    curScene=k; sctx.clearRect(0,0,W,H); SCENES[k].draw(sctx); cachedBlurKey=null;
+    document.querySelectorAll('[data-scene]').forEach(b=>b.classList.toggle('on',b.dataset.scene===k));
+    schedule();
+  }
+  function full(p){ return Object.assign({}, DEFAULTS, p); }
+  function snapshot(){ const o={}; Object.keys(DEFAULTS).forEach(k=>o[k]=S[k]); return o; }
+  function applyState(o){ Object.keys(o).forEach(k=>setParam(k,o[k])); updateSummary(); schedule(); }
+  function drawStages(){
+    const box=$('stages'); box.innerHTML='';
+    if(!cond) return;
+    EVOL[cond].stages.forEach((st,i)=>{ const b=document.createElement('button'); b.textContent=st.t; b.className=i===stage?'on':(i<stage?'done':''); b.onclick=()=>{ show=false; updShow(); goStage(i,true); playing=false; updPause(); }; box.appendChild(b); });
+  }
+  function infoStage(){
+    const E=EVOL[cond], st=E.stages[stage];
+    $('infoT').textContent = cond==='normale' ? 'Vista normale' : E.name+' · '+st.t;
+    $('infoX').textContent = st.x + (cond==='normale' || stage===0 ? '' : ' — Simulazione indicativa: ogni persona può percepire in modo diverso.');
+    drawStages();
+  }
+  let dPrev={c:'none',v:0}, dCur={c:'none',v:0}, dT0=0, dQuick=true;
+  const dA=document.createElement('canvas'), dB=document.createElement('canvas'); 
+  const PW=985, PH=836, CW2=2000, CH2=PH+84;
+  const pSrc=document.createElement('canvas'); pSrc.width=dA.width=dB.width=PW; pSrc.height=dA.height=dB.height=PH; let pKey='';
+  function panelSource(){
+    if (pKey===curScene) return; pKey=curScene; const c=pSrc.getContext('2d');
+    if (curScene==='mercato'){ sceneMercato(c,PW,PH); }
+    else { c.fillStyle='#16181d'; c.fillRect(0,0,PW,PH); const side=Math.min(PH-20,PW-20); c.drawImage(scene,215,15,570,570,(PW-side)/2,(PH-side)/2,side,side); }
+  }
+  function cvdLayer(cv, st){
+    const c=cv.getContext('2d'); c.clearRect(0,0,PW,PH); c.filter='none'; c.globalAlpha=1; c.drawImage(pSrc,0,0);
+    if (st.c!=='none' && st.v>0){
+      c.save(); c.globalAlpha=Math.min(1,st.v); c.filter = st.c==='achro' ? 'url(#cvd-achro) blur(2.2px)' : 'url(#cvd-'+st.c+')'; c.drawImage(pSrc,0,0); c.restore(); c.filter='none';
+      if (st.c==='achro'){ c.save(); c.globalCompositeOperation='screen'; c.fillStyle='rgba(235,235,232,'+(0.28*st.v).toFixed(3)+')'; c.fillRect(0,0,PW,PH); if(curScene==='mercato'){ const g=c.createRadialGradient(PW/2,30,0,PW/2,30,480); g.addColorStop(0,'rgba(255,255,255,'+(0.85*st.v).toFixed(3)+')'); g.addColorStop(1,'rgba(255,255,255,0)'); c.fillStyle=g; c.fillRect(0,0,PW,PH);} c.restore(); }
+    }
+  }
+  const c2=document.getElementById('c2'), x2=c2.getContext('2d');
+  function renderDual(){
+    panelSource();
+    const u = dQuick ? 1 : Math.min(1,(performance.now()-dT0)/T_MOVE), e = u<.5 ? 2*u*u : 1-Math.pow(-2*u+2,2)/2;
+    const ly=CH2-PH-10, lx=10, rx=CW2-PW-10;
+    x2.fillStyle='#0b0e14'; x2.fillRect(0,0,CW2,CH2);
+    x2.drawImage(pSrc,lx,ly);
+    cvdLayer(dA,dPrev); x2.drawImage(dA,rx,ly);
+    if (e<1 || dPrev.c!==dCur.c || dPrev.v!==dCur.v){ cvdLayer(dB,dCur); x2.save(); x2.globalAlpha=e; x2.drawImage(dB,rx,ly); x2.restore(); }
+    const nm = stage===0 ? 'VISTA NORMALE' : (EVOL[cond].stages[stage].t==='Il test dei colori' ? 'CON DALTONISMO' : EVOL[cond].stages[stage].t.toUpperCase());
+    const pill=(txt,cx)=>{ x2.font='600 32px Georgia, serif'; x2.letterSpacing='3px'; const w=x2.measureText(txt).width+56; x2.fillStyle='rgba(5,7,11,.82)'; x2.strokeStyle='rgba(231,188,99,.6)'; x2.lineWidth=2; x2.beginPath(); x2.roundRect(cx-w/2,ly-68,w,56,28); x2.fill(); x2.stroke(); x2.fillStyle='#e7bc63'; x2.textAlign='center'; x2.fillText(txt,cx,ly-29); x2.textAlign='start'; };
+    pill('VISTA NORMALE', lx+PW/2); pill(nm, rx+PW/2);
+    x2.fillStyle='#e7bc63'; x2.fillRect(CW2/2-2,0,4,CH2);
+  }
+  function holdT(){ return cond==='daltonismo' ? 10000 : T_HOLD; }
+  function cvdFade(){ return 1; if(cond!=='daltonismo' || phase!=='hold' || !playing) return 1; const el=performance.now()-tStart, H2=holdT(); return el < H2-1800 ? 1 : Math.max(0, 1-(el-(H2-1800))/1800); }
+  function goStage(i, quick){
+    stage=i; from=snapshot(); to=full(EVOL[cond].stages[i].p);
+    if (cond==='daltonismo'){ const st=EVOL[cond].stages[i].p||{}; dPrev = quick ? {c:st.cvd||'none', v:(st.cvdSev||0)/100} : dCur; dCur = {c:st.cvd||'none', v:(st.cvdSev||0)/100}; dT0 = performance.now(); dQuick = !!quick; }
+    { const tr=document.getElementById('tagR'); if(tr) tr.textContent = (cond==='daltonismo' && i>0) ? (EVOL[cond].stages[i].t==='Il test dei colori' ? 'CON DALTONISMO' : EVOL[cond].stages[i].t.toUpperCase()) : 'VISTA DEL PAZIENTE'; }
+    { const sc = EVOL[cond].stages[i].scene || EVOL[cond].scene; if (sc && sc !== curScene){ setScene(sc); const w=document.getElementById('wrap'); if(w){ w.classList.remove('fade'); void w.offsetWidth; w.classList.add('fade'); } } }
+    STRK.forEach(k=>{ if(to[k]!==DEFAULTS[k] || from[k]===DEFAULTS[k]) setParam(k,to[k]); });
+    tStart=performance.now(); phase = quick ? 'quick' : 'move';
+    infoStage();
+  }
+  function startCond(k){
+    document.body.classList.toggle('dual', k==='daltonismo');
+    cond=k; playing=true;
+    document.querySelectorAll('[data-cond]').forEach(b=>b.classList.toggle('on',b.dataset.cond===k));
+    if(EVOL[k].scene) setScene(EVOL[k].scene);
+    applyState(full(N0));
+    goStage(0,true);
+    updPause();
+  }
+  function updPause(){ $('pauseBtn').textContent = playing ? '⏸ Pausa' : '▶ Riprendi'; }
+  function updShow(){ $('showBtn').classList.toggle('on',show); $('showBtn').textContent = show ? '■ Ferma la presentazione' : '▶ Presentazione automatica'; }
+  function loop(now){
+    if(cond && phase!=='idle'){
+      const dur = phase==='quick' ? 700 : phase==='move' ? T_MOVE : holdT();
+      let u = Math.min(1,(now - tStart)/dur);
+      if(!playing && phase==='hold'){ tStart = now - u*dur; }
+      if(phase==='move' || phase==='quick'){
+        const e=ease(u), o={};
+        NUMK.forEach(k=>{ o[k]=from[k]+(to[k]-from[k])*e; });
+        NUMK.forEach(k=>setParam(k, u>=1 ? to[k] : o[k]));
+        if(u>=1){ STRK.forEach(k=>setParam(k,to[k])); phase='hold'; tStart=now; }
+        updateSummary(); render();
+      } else if(phase==='hold' && playing && u>=1){
+        const n=EVOL[cond].stages.length;
+        if(stage < n-1) goStage(stage+1,false);
+        else if(show){ const j=(SHOW_ORDER.indexOf(cond)+1)%SHOW_ORDER.length; startCond(SHOW_ORDER[j]); }
+        else { phase='idle'; playing=false; updPause(); }
+      }
+      $('barIn').style.width = cond ? (((stage + (phase==='hold'? Math.min(1,(now-tStart)/T_HOLD) : 0)) / Math.max(1,EVOL[cond].stages.length-1))*100).toFixed(1)+'%' : '0';
+    }
+    if((S.floaters>0 || S.dry>0 || S.diab>0 || cond==='daltonismo') && phase!=='move') render();
+    requestAnimationFrame(loop);
+  }
+  document.querySelectorAll('[data-cond]').forEach(b=>b.addEventListener('click',()=>{ show=false; updShow(); startCond(b.dataset.cond); }));
+  document.querySelectorAll('[data-scene]').forEach(b=>b.addEventListener('click',()=>setScene(b.dataset.scene)));
+  $('pauseBtn').addEventListener('click',()=>{ if(!cond) return; playing=!playing; if(playing && phase==='idle'){ goStage(0,true); } updPause(); });
+  $('replayBtn').addEventListener('click',()=>{ if(cond) startCond(cond); });
+  $('showBtn').addEventListener('click',()=>{ show=!show; updShow(); if(show) startCond(cond && cond!=='normale' ? cond : SHOW_ORDER[0]); });
+  // regolazioni manuali: fermano l'evoluzione
+  document.querySelectorAll('[data-param]').forEach(inp => inp.addEventListener('input', () => {
+    playing=false; show=false; phase='idle'; cond=null; updPause(); updShow(); $('stages').innerHTML=''; $('barIn').style.width='0';
+    document.querySelectorAll('[data-cond]').forEach(b=>b.classList.remove('on'));
+  }));
+  requestAnimationFrame(loop);
+  window.__sim = {startCond, setScene, goStage, get stage(){return stage;}, get cond(){return cond;}};
+
+  const nav = () => [...document.querySelectorAll('#back, .conds button, .scenes button, .ctrl button')];
+  window.addEventListener('keydown', e => {
+    const k = e.key, kc = e.keyCode;
+    const L = nav(); let i = L.indexOf(document.activeElement);
+    const presetsN = document.querySelectorAll('.presets button').length;
+    if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(k) || [37,38,39,40].includes(kc)){
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+      if (document.activeElement && document.activeElement.tagName === 'SELECT') return;
+      e.preventDefault();
+      if (i < 0){ L[1].focus(); return; }
+      const step = (k==='ArrowUp'||kc===38) ? -2 : (k==='ArrowDown'||kc===40) ? 2 : (k==='ArrowLeft'||kc===37) ? -1 : 1;
+      i = Math.max(0, Math.min(L.length-1, i + step));
+      L[i].focus();
+    } else if ((k==='Enter'||kc===13||kc===23) && document.activeElement && document.activeElement.tagName==='BUTTON'){
+      e.preventDefault(); document.activeElement.click();
+    } else if (k==='Escape' || k==='GoBack' || k==='BrowserBack'){
+      location.href = 'index.html';
+    }
+  });
+  updateDivider();
+  updateSummary();
+  setScene('golfo');
+  startCond('normale');
+  render();
+})();
+</script>
+<style>
+.fsB svg{width:22px;height:22px;display:block}
+#fsFloat{position:fixed;top:12px;right:12px;z-index:2147483647;width:46px;height:46px;border-radius:50%;border:1px solid rgba(231,188,99,.6);background:rgba(5,7,11,.72);color:#e7bc63;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.8;transition:opacity .3s,transform .2s;padding:0}
+#fsFloat:hover,#fsFloat:focus-visible{opacity:1;transform:scale(1.08);outline:2px solid #e7bc63;outline-offset:2px}
+#fsSide{display:inline-flex;align-items:center;justify-content:center;vertical-align:top;margin:12px 0 0 8px;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid rgba(231,188,99,.4);background:transparent;color:#e7bc63;cursor:pointer}
+#fsSide:hover,#fsSide:focus-visible{border-color:#e7bc63;background:rgba(231,188,99,.12)}
+#fsSide svg{width:16px;height:16px}
+#fsTip{position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.82);font-family:Georgia,serif;color:#e9edf3;padding:24px}
+#fsTip div{max-width:440px;border:1px solid rgba(231,188,99,.55);border-radius:16px;background:#0b0f16;padding:24px 26px;line-height:1.55;font-size:17px;text-align:center}
+#fsTip b{color:#e7bc63;font-weight:400;letter-spacing:.08em}
+#fsTip button{margin-top:18px;font:16px Georgia,serif;color:#1b1305;background:linear-gradient(#f3d48c,#e7bc63);border:0;border-radius:22px;padding:9px 28px;cursor:pointer}
+</style>
+<script>
+(function(){
+  if (/video/.test(location.hash)) return;
+  const D=document, E=D.documentElement;
+  const ICON_IN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  const ICON_OUT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+  const req = E.requestFullscreen||E.webkitRequestFullscreen||E.webkitEnterFullscreen||E.msRequestFullscreen;
+  const isFs = ()=> !!(D.fullscreenElement||D.webkitFullscreenElement||D.msFullscreenElement);
+  const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+  function tip(){
+    let t=D.getElementById('fsTip');
+    if(!t){ t=D.createElement('div'); t.id='fsTip';
+      t.innerHTML='<div><b>SCHERMO INTERO</b><br><br>Su iPhone il browser non permette lo schermo intero.<br>Tocca il tasto <b>Condividi</b> (il quadrato con la freccia in su), poi <b>«Aggiungi alla schermata Home»</b>.<br>Aprendo l’icona dalla schermata Home si vedrà a tutto schermo.<br><button type="button">Ho capito</button></div>';
+      t.addEventListener('click',e=>{ if(e.target===t||e.target.tagName==='BUTTON') t.style.display='none'; });
+      D.body.appendChild(t); }
+    t.style.display='flex';
+  }
+  function toggle(e){
+    if(e){ e.stopPropagation(); e.preventDefault(); }
+    try{
+      if(isFs()){ (D.exitFullscreen||D.webkitExitFullscreen||D.msExitFullscreen).call(D); return; }
+      if(req){ const p=req.call(E,{navigationUI:'hide'}); if(p&&p.catch) p.catch(()=>tip()); }
+      else tip();
+    }catch(err){ tip(); }
+  }
+  function aggiorna(){ D.querySelectorAll('.fsB').forEach(b=>{ const on=isFs(); b.innerHTML=on?ICON_OUT:ICON_IN; b.title=on?'Esci dallo schermo intero':'Schermo intero'; b.setAttribute('aria-label',b.title); }); }
+  D.addEventListener('fullscreenchange',aggiorna); D.addEventListener('webkitfullscreenchange',aggiorna);
+  window.addEventListener('keydown',e=>{ if((e.key==='f'||e.key==='F') && !/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||''))) toggle(e); });
+  function monta(){
+    if (standalone) return; // già a tutto schermo dall'icona
+    const bar=D.getElementById('atlBar');
+    let b;
+    if(bar){ const sp=D.createElement('span'); sp.className='sep'; b=D.createElement('button'); b.className='sec fsB'; b.id='atlFs'; bar.appendChild(sp); bar.appendChild(b); }
+    else if(D.getElementById('back')){ const bk=D.getElementById('back'); b=D.createElement('button'); b.id='fsSide'; b.className='fsB'; b.type='button'; bk.insertAdjacentElement('afterend',b); }
+    else { b=D.createElement('button'); b.id='fsFloat'; b.className='fsB'; b.type='button'; D.body.appendChild(b); }
+    b.addEventListener('click',toggle); aggiorna();
+  }
+  if(D.readyState==='loading') D.addEventListener('DOMContentLoaded',()=>setTimeout(monta,0)); else setTimeout(monta,0);
+})();
+</script>
+
+<script>
+/* schermo intero automatico al primo tocco del paziente (i browser non permettono di aprirlo da soli) */
+(function(){
+  const d=document, el=d.documentElement;
+  if (location.hash==='#video') return;
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) return;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+  if (!req) return; // iPhone: non supportato
+  const isFs = ()=>!!(d.fullscreenElement||d.webkitFullscreenElement||d.msFullscreenElement);
+  let fatto=false;
+  function vai(e){
+    if (fatto) return;
+    if (e.type==='keydown' && /^(Escape|f|F|Tab)$/.test(e.key)) return;
+    if (e.target && e.target.closest && e.target.closest('.fsB,#fsFloat,#atlFs,input,textarea,select')) return;
+    fatto=true; stacca();
+    if (isFs()) return;
+    try{ const p=req.call(el); if(p&&p.catch) p.catch(()=>{}); }catch(_){}
+  }
+  function stacca(){ ['pointerup','click','keydown'].forEach(t=>d.removeEventListener(t,vai,true)); }
+  ['pointerup','click','keydown'].forEach(t=>d.addEventListener(t,vai,true));
+})();
+</script>
+<style>
+#simClose{display:inline-flex;align-items:center;justify-content:center;vertical-align:top;margin:12px 0 0 8px;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid rgba(231,188,99,.4);background:transparent;color:#e7bc63;cursor:pointer}
+#simClose:hover,#simClose:focus-visible{border-color:#e7bc63;background:rgba(231,188,99,.12)}
+#simClose svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#atlBye{position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 42%,#101722,#000);font-family:Georgia,'Times New Roman',serif;color:#d9dee6;text-align:center;padding:24px}
+#atlBye.on{display:flex}
+#atlBye .box{max-width:620px}
+#atlBye h3{margin:0 0 14px;font-weight:400;color:#e7bc63;letter-spacing:.18em;font-size:clamp(22px,3.2vw,38px)}
+#atlBye p{margin:0 0 26px;font-size:clamp(16px,1.8vw,22px);line-height:1.5;color:#c3cad5}
+#atlBye .row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+#atlBye button{cursor:pointer;font:600 clamp(15px,1.5vw,19px) Georgia,serif;letter-spacing:.06em;padding:12px 26px;border-radius:999px;border:1px solid rgba(231,188,99,.6);background:radial-gradient(circle at 50% 35%,#1d2633,#0b1018);color:#e7bc63}
+#atlBye button.pri{background:linear-gradient(180deg,#f3d48c,#e7bc63 60%,#b88a3c);color:#1b1305;border-color:#f3d48c}
+#atlBye button:focus-visible,#atlBye button:hover{outline:2px solid #fff1c4;outline-offset:3px}
+#atlBye .eye{width:120px;margin:0 auto 18px;display:block}
+</style>
+<div id="atlBye" role="dialog" aria-modal="true">
+  <div class="box">
+    <svg class="eye" viewBox="0 0 200 120"><path d="M10 60 Q100 -10 190 60 Q100 130 10 60Z" fill="none" stroke="#e7bc63" stroke-width="3"/><circle cx="100" cy="60" r="24" fill="#c98a2a"/><circle cx="100" cy="60" r="11" fill="#05070b"/><circle cx="92" cy="52" r="4" fill="#fff8e6"/></svg>
+    <div id="byeAsk">
+      <h3>CHIUDERE IL SIMULATORE?</h3>
+      <p>La simulazione si ferma.</p>
+      <div class="row"><button class="pri" id="byeSi" type="button">Sì, chiudi</button><button id="byeNo" type="button">No, continua</button></div>
+    </div>
+    <div id="byeFine" style="display:none">
+      <h3>GRAZIE DELLA VISITA</h3>
+      <p>Ora puoi chiudere questa pagina del browser.<br>Ideato e creato da Antonio Serra</p>
+      <div class="row"><button class="pri" id="byeAtl" type="button">Torna all’Atlante</button><button id="byeDaCapo" type="button">Ricomincia il simulatore</button></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  const D=document, bye=D.getElementById('atlBye');
+  if (location.hash==='#video') return;
+  let eraInPlay=false;
+  const isFs=()=>!!(D.fullscreenElement||D.webkitFullscreenElement);
+  function esciFs(){ try{ if(isFs()) (D.exitFullscreen||D.webkitExitFullscreen).call(D); }catch(e){} }
+  function ferma(){
+    const pb=D.getElementById('pauseBtn'); eraInPlay=!!(pb && /Pausa/.test(pb.textContent));
+    if (eraInPlay) pb.click();
+    D.querySelectorAll('audio,video').forEach(m=>{ try{ m.pause(); }catch(e){} });
+    try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
+  }
+  function apri(e){ if(e){ e.stopPropagation(); e.preventDefault(); } ferma(); D.getElementById('byeAsk').style.display=''; D.getElementById('byeFine').style.display='none'; bye.classList.add('on'); setTimeout(()=>D.getElementById('byeNo').focus(),50); }
+  D.getElementById('byeNo').addEventListener('click',e=>{ e.stopPropagation(); bye.classList.remove('on'); const pb=D.getElementById('pauseBtn'); if(eraInPlay && pb && /Riprendi/.test(pb.textContent)) pb.click(); });
+  D.getElementById('byeSi').addEventListener('click',e=>{ e.stopPropagation(); esciFs(); try{ window.close(); }catch(_){}
+    setTimeout(()=>{ D.getElementById('byeAsk').style.display='none'; D.getElementById('byeFine').style.display=''; D.getElementById('byeAtl').focus(); },250); });
+  D.getElementById('byeDaCapo').addEventListener('click',e=>{ e.stopPropagation(); location.href=location.pathname+location.search; });
+  D.getElementById('byeAtl').addEventListener('click',e=>{ e.stopPropagation(); location.href='index.html'; });
+  bye.addEventListener('keydown',e=>{ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){ const bs=[...bye.querySelectorAll('button')].filter(b=>b.offsetParent); const i=bs.indexOf(D.activeElement); bs[(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length].focus(); e.preventDefault(); } e.stopPropagation(); },true);
+  function monta(){
+    if (D.getElementById('simClose')) return;
+    const ref=D.getElementById('fsSide')||D.getElementById('back'); if(!ref) return;
+    const b=D.createElement('button'); b.id='simClose'; b.type='button'; b.title='Chiudi il simulatore'; b.setAttribute('aria-label','Chiudi il simulatore');
+    b.innerHTML='<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12"/><path d="M11.5 11.5l9 9M20.5 11.5l-9 9"/></svg>';
+    b.addEventListener('click',apri); ref.insertAdjacentElement('afterend',b);
+  }
+  if(D.readyState==='loading') D.addEventListener('DOMContentLoaded',()=>setTimeout(monta,60)); else setTimeout(monta,60);
+})();
+</script>
+</body>
+</html>
